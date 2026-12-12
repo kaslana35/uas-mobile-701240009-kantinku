@@ -1,0 +1,80 @@
+{
+  "menus": [
+    {
+      "id": "M-001",
+      "name": "Nasi Goreng Spesial",
+      "category": "Makanan",
+      "price": 15000,
+      "description": "Nasi goreng khas Indonesia dengan telur mata sapi, sate ayam, kerupuk, dan acar. Favorit di kampus!",
+      "imageUrl": "assets/images/nasi_goreng.png",
+      "rating": 4.8,
+      "reviewCount": 24,
+      "reviewPreview1": "Porsinya besar dan rasanya enak.",
+      "reviewPreview2": "Pedasnya pas, recommended!",
+      "isAvailable": 1,
+      "isSynced": 1,
+      "updatedAt": "2026-12-12T08:00:00Z"
+    },
+    {
+      "id": "M-002",
+      "name": "Es Teh Manis",
+      "category": "Minuman",
+      "price": 5000,
+      "description": "Teh manis dingin, penyerta pas untuk makan siang.",
+      "imageUrl": "assets/images/es_teh_manis.png",
+      "rating": 4.5,
+      "reviewCount": 18,
+      "reviewPreview1": "Cukup manis dan menyegarkan.",
+      "reviewPreview2": "Harganya terjangkau.",
+      "isAvailable": 1,
+      "isSynced": 1,
+      "updatedAt": "2026-12-12T08:00:00Z"
+    },
+    {
+      "id": "M-003",
+      "name": "Mie Goreng Jawa",
+      "category": "Makanan",
+      "price": 13000,
+      "description": "Mie goreng bumbu Jawa dengan irisan ayam dan sayur.",
+      "imageUrl": "assets/images/mie_goreng_jawa.png",
+      "rating": 4.6,
+      "reviewCount": 12,
+      "reviewPreview1": "Bumbunya meresap.",
+      "reviewPreview2": "Porsi cukup untuk satu orang.",
+      "isAvailable": 1,
+      "isSynced": 1,
+      "updatedAt": "2026-12-12T08:00:00Z"
+    },
+    {
+      "id": "M-004",
+      "name": "Ayam Geprek + Nasi",
+      "category": "Makanan",
+      "price": 18000,
+      "description": "Ayam geprek crispy dengan sambal bawang dan nasi hangat.",
+      "imageUrl": "assets/images/ayam_geprek_nasi.png",
+      "rating": 4.7,
+      "reviewCount": 31,
+      "reviewPreview1": "Sambalnya mantap, pedasnya bisa diminta.",
+      "reviewPreview2": "Ayamnya masih renyah.",
+      "isAvailable": 1,
+      "isSynced": 1,
+      "updatedAt": "2026-12-12T08:00:00Z"
+    },
+    {
+      "id": "M-005",
+      "name": "Pisang Goreng",
+      "category": "Snack",
+      "price": 8000,
+      "description": "Pisang goreng krispi, camilan penutup yang pas.",
+      "imageUrl": "assets/images/pisang_goreng.png",
+      "rating": 4.4,
+      "reviewCount": 9,
+      "reviewPreview1": "Krispi dan tidak terlalu manis.",
+      "reviewPreview2": "Enak disajikan hangat.",
+      "isAvailable": 0,
+      "isSynced": 1,
+      "updatedAt": "2026-12-12T08:00:00Z"
+    }
+  ],
+  "orders": []
+}
