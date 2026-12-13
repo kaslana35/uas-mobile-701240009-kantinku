@@ -15,8 +15,8 @@ class MenuItem {
   final String name;
   final String category;              // 'Makanan' | 'Minuman' | 'Snack'
   final int price;                    // Rupiah, > 0
-  final String description;
-  final String imageUrl;              // path aset lokal
+  final String? description;          // nullable sesuai DBML
+  final String? imageUrl;             // path aset lokal, nullable sesuai DBML
   final double rating;                // read-only
   final int reviewCount;              // read-only
   final String? reviewPreview1;       // maks. 2 cuplikan, read-only
