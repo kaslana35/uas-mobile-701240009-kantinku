@@ -1,0 +1,95 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kantinku/models/menu_item.dart';
+import 'package:kantinku/providers/menu_provider.dart';
+
+import 'helpers/fake_repository.dart';
+
+MenuItem sample(
+  String id, {
+  String name = 'Menu',
+  String category = 'Makanan',
+}) =>
+    MenuItem(
+      id: id,
+      name: name,
+      category: category,
+      price: 15000,
+      updatedAt: DateTime.utc(2026, 12, 14),
+    );
+
+void main() {
+  late FakeMenuRepository repository;
+  late MenuProvider provider;
+
+  setUp(() {
+    repository = FakeMenuRepository();
+    repository.menus.addAll({
+      'M-001': sample('M-001', name: 'Nasi Goreng Spesial'),
+      'M-002': sample('M-002', name: 'Es Teh Manis', category: 'Minuman'),
+      'M-003': sample('M-003', name: 'Pisang Goreng', category: 'Snack'),
+    });
+    provider = MenuProvider(repository);
+  });
+
+  group('MenuProvider', () {
+    test('load menampilkan cache dan status ready', () async {
+      await provider.load();
+
+      expect(provider.status, MenuStatus.ready);
+      expect(provider.allMenus, hasLength(3));
+      expect(provider.menus, hasLength(3));
+      expect(provider.isOffline, isFalse);
+    });
+
+    test('filter kategori berubah akurat', () async {
+      await provider.load();
+
+      provider.setCategory('Minuman');
+      expect(provider.menus.map((e) => e.id), ['M-002']);
+
+      provider.setCategory('Semua');
+      expect(provider.menus, hasLength(3));
+    });
+
+    test('pencarian nama case-insensitive', () async {
+      await provider.load();
+
+      provider.setSearch('ES TEH');
+      expect(provider.menus.map((e) => e.id), ['M-002']);
+    });
+
+    test('offline tetap menampilkan cache dan menandai isOffline', () async {
+      repository.offline = true;
+
+      await provider.load();
+
+      expect(provider.isOffline, isTrue);
+      expect(provider.menus, hasLength(3));
+      expect(provider.status, MenuStatus.ready);
+    });
+
+    test('cache kosong + offline menghasilkan status empty', () async {
+      repository.menus.clear();
+      repository.offline = true;
+
+      await provider.load();
+
+      expect(provider.status, MenuStatus.empty);
+      expect(provider.menus, isEmpty);
+    });
+
+    test('add, edit, dan remove menu memperbarui daftar', () async {
+      expect(await provider.addMenu(sample('M-004', name: 'Ayam Geprek')), isTrue);
+      expect(provider.menus, hasLength(4));
+
+      expect(
+        await provider.editMenu(sample('M-004', name: 'Ayam Geprek Spesial')),
+        isTrue,
+      );
+      expect(provider.menus.last.name, 'Ayam Geprek Spesial');
+
+      expect(await provider.removeMenu('M-004'), isTrue);
+      expect(provider.menus, hasLength(3));
+    });
+  });
+}
