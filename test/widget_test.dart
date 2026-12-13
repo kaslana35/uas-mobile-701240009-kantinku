@@ -1,10 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kantinku/main.dart';
+import 'helpers/fake_repository.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('Drawer menampilkan dua peran pengguna', (tester) async {
-    await tester.pumpWidget(const KantinKuApp());
+    await tester.pumpWidget(KantinKuApp(repository: FakeMenuRepository()));
+    await tester.pumpAndSettle();
 
     expect(find.text('Katalog Menu'), findsOneWidget);
 
