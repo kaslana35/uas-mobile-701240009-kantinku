@@ -21,6 +21,7 @@ Table menus {
   review_preview_2 text [note: 'Cuplikan ulasan kedua (read-only)']
   is_available integer [not null, default: 1, note: '1 = Tersedia, 0 = Habis (menonaktifkan tombol pesan)']
   is_synced integer [not null, default: 0, note: '1 = Tersinkron ke REST API, 0 = Menunggu sync']
+  pending_delete integer [not null, default: 0, note: 'Metadata cache lokal: 1 = hapus offline menunggu DELETE ke REST API (tidak dikirim dalam JSON)']
   updated_at text [not null, note: 'Timestamp ISO-8601 pembaruan terakhir']
 }
 

@@ -97,8 +97,12 @@ class LocalDbService {
   Future<void> deleteMenu(String id);
   Future<void> markMenuSynced(String id);
   Future<List<MenuItem>> getPendingMenus();
+  // Tombstone offline (Hari 3, disetujui pengguna)
+  Future<List<String>> getPendingDeleteIds();
+  Future<void> markPendingDelete(String id);
 
   Future<void> saveOrder(OrderSummary order); // order + item-item dalam 1 transaction
+  Future<void> markOrderSynced(String id);
   Future<List<OrderSummary>> getOrders();
   Future<OrderSummary?> getOrder(String id);
 }
@@ -130,6 +134,7 @@ class RemoteApiService {
 class MenuRepository {
   MenuRepository({required LocalDbService local, required RemoteApiService remote});
 
+  Future<List<MenuItem>> getCachedMenus(); // baca SQLite instan, tanpa sync
   Future<List<MenuItem>> loadMenus();   // cache dulu, lalu sync latar belakang
   Future<bool> syncMenus();             // true = online, false = offline
   Future<void> createMenu(MenuItem menu);
@@ -229,7 +234,9 @@ Timeout: 8 detik. Sukses = HTTP 200/201 → `isSynced = 1`; gagal → `isSynced 
 
 ## Skema SQLite (3 tabel)
 
-`menus(id TEXT PK, name, category, price, description, image_url, rating REAL DEFAULT 4.8, review_count INTEGER DEFAULT 0, review_preview_1 TEXT, review_preview_2 TEXT, is_available INTEGER DEFAULT 1, is_synced INTEGER DEFAULT 0, updated_at TEXT)`
+`menus(id TEXT PK, name, category, price, description, image_url, rating REAL DEFAULT 4.8, review_count INTEGER DEFAULT 0, review_preview_1 TEXT, review_preview_2 TEXT, is_available INTEGER DEFAULT 1, is_synced INTEGER DEFAULT 0, pending_delete INTEGER DEFAULT 0, updated_at TEXT)`
+
+> `pending_delete` adalah tombstone cache lokal untuk hapus offline; tidak dikirim ke REST API. `deleteMenu`gagal karena FK `RESTRICT` juga ditandai tombstone agar baris tetap tersembunyi.
 
 `orders(id TEXT PK, customer_name, total_items, total_price, payment_method, payment_status, is_synced INTEGER DEFAULT 0, created_at TEXT)`
 
