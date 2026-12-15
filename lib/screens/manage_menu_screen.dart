@@ -18,6 +18,15 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   static const List<String> _categories = ['Makanan', 'Minuman', 'Snack'];
 
+  /// Aset gambar yang dibundle di aplikasi (tetap tampil saat offline).
+  static const Map<String, String> _menuAssets = {
+    'assets/images/nasi_goreng.png': 'Nasi Goreng Spesial',
+    'assets/images/es_teh_manis.png': 'Es Teh Manis',
+    'assets/images/mie_goreng_jawa.png': 'Mie Goreng Jawa',
+    'assets/images/ayam_geprek_nasi.png': 'Ayam Geprek + Nasi',
+    'assets/images/pisang_goreng.png': 'Pisang Goreng',
+  };
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<MenuProvider>();
@@ -81,8 +90,9 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
         TextEditingController(text: menu?.price.toString() ?? '');
     final descriptionController =
         TextEditingController(text: menu?.description ?? '');
-    final imageController =
-        TextEditingController(text: menu?.imageUrl ?? '');
+    var selectedImage = menu != null && _menuAssets.containsKey(menu.imageUrl)
+        ? menu.imageUrl!
+        : _menuAssets.keys.first;
     var category = menu?.category ?? 'Makanan';
     var available = menu?.isAvailable ?? true;
 
@@ -142,11 +152,41 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  TextFormField(
-                    controller: imageController,
-                    decoration: const InputDecoration(
-                      labelText: 'Path gambar (opsional)',
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(
+                      selectedImage,
+                      width: 260,
+                      height: 110,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        width: 260,
+                        height: 110,
+                        color: AppTheme.cream,
+                        child: const Icon(
+                          Icons.image_not_supported_outlined,
+                          size: 40,
+                          color: AppTheme.mutedCocoa,
+                        ),
+                      ),
                     ),
+                  ),
+                  const SizedBox(height: 8),
+                  DropdownMenu<String>(
+                    initialSelection: selectedImage,
+                    expandedInsets: EdgeInsets.zero,
+                    label: const Text('Gambar menu'),
+                    onSelected: (value) => setDialogState(
+                      () => selectedImage = value ?? _menuAssets.keys.first,
+                    ),
+                    dropdownMenuEntries: _menuAssets.entries
+                        .map(
+                          (entry) => DropdownMenuEntry<String>(
+                            value: entry.key,
+                            label: entry.value,
+                          ),
+                        )
+                        .toList(),
                   ),
                   CheckboxListTile(
                     value: available,
@@ -175,9 +215,7 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
                   description: descriptionController.text.trim().isEmpty
                       ? null
                       : descriptionController.text.trim(),
-                  imageUrl: imageController.text.trim().isEmpty
-                      ? 'assets/images/nasi_goreng.png'
-                      : imageController.text.trim(),
+                  imageUrl: selectedImage,
                   rating: menu?.rating ?? 4.8,
                   reviewCount: menu?.reviewCount ?? 0,
                   reviewPreview1: menu?.reviewPreview1,
