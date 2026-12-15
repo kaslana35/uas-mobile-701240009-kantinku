@@ -62,6 +62,14 @@ flutter run -d nvgeir459hucmz45 \
 flutter run --dart-define=KANTINKU_API_BASE_URL=http://10.0.2.2:3001
 ```
 
+Tanpa `--dart-define`, aplikasi mencoba otomatis secara berurutan:
+
+```
+http://192.168.1.6:3001  →  http://localhost:3001  →  http://10.0.2.2:3001
+```
+
+Timeout 3 detik per alamat; alamat yang berhasil dipakai tercatat di `RemoteApiService.activeBaseUrl`. Jadi **LAN dan USB bisa dipakai bergantian tanpa rebuild**. `--dart-define` tetap tersedia untuk memaksa satu alamat (misalnya kalau IP PC berubah).
+
 Setelah firewall dibuka, URL LAN bekerja **baik dengan kabel USB terpasang maupun tidak**. `adb reverse` dipakai sebagai cadangan bila Wi-Fi tidak tersedia.
 
 #### Izin firewall Windows (sekali, PowerShell Administrator)

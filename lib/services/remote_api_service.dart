@@ -15,29 +15,45 @@ class ApiException implements Exception {
   const ApiException(this.message, {this.statusCode});
 
   @override
-  String toString() =>
-      'ApiException(${statusCode ?? 'network'}): $message';
+  String toString() => 'ApiException(${statusCode ?? 'network'}): $message';
 }
 
-/// Backend utama online (json-server). Semua request punya timeout 8 detik.
+/// Backend utama online (json-server).
+///
+/// Secara default mencoba beberapa alamat secara berurutan:
+/// LAN PC → localhost (adb reverse) → emulator (10.0.2.2).
+/// `--dart-define=KANTINKU_API_BASE_URL=...` memaksa satu alamat saja.
 class RemoteApiService {
   static const Duration requestTimeout = Duration(seconds: 8);
+  static const Duration fallbackTimeout = Duration(seconds: 3);
 
   final http.Client _client;
   final bool _ownsClient;
   final String baseUrl;
+  final List<String> _candidates;
+  String? _activeBaseUrl;
 
   RemoteApiService({http.Client? client, String? baseUrl})
       : _client = client ?? http.Client(),
         _ownsClient = client == null,
-        baseUrl = baseUrl ?? defaultBaseUrl;
+        baseUrl = baseUrl ?? defaultBaseUrl,
+        _candidates = baseUrl != null
+            ? <String>[baseUrl]
+            : const <String>[
+                'http://192.168.1.6:3001',
+                'http://localhost:3001',
+                'http://10.0.2.2:3001',
+              ];
 
   static String get defaultBaseUrl => const String.fromEnvironment(
         'KANTINKU_API_BASE_URL',
         defaultValue: 'http://10.0.2.2:3001',
       );
 
-  Uri _uri(String path) => Uri.parse('$baseUrl$path');
+  /// Alamat yang terakhir berhasil dipakai (untuk diagnosa).
+  String? get activeBaseUrl => _activeBaseUrl;
+
+  Uri _uri(String base, String path) => Uri.parse('$base$path');
 
   Map<String, String> get _headers => {
         'Content-Type': 'application/json',
@@ -48,42 +64,63 @@ class RemoteApiService {
     if (_ownsClient) _client.close();
   }
 
-  Future<http.Response> _send(Future<http.Response> Function() request) async {
-    try {
-      final response = await request().timeout(requestTimeout);
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        return response;
+  /// Mencoba tiap kandidat. Kegagalan jaringan → lanjut ke alamat berikutnya.
+  /// HTTP 4xx/5xx dianggap jawaban sah dari server → langsung dilempar.
+  Future<http.Response> _send(
+    Future<http.Response> Function(String base) request,
+  ) async {
+    final timeout = _candidates.length > 1 ? fallbackTimeout : requestTimeout;
+    Object? lastError;
+
+    for (final base in _candidates) {
+      try {
+        final response = await request(base).timeout(timeout);
+        if (response.statusCode == 200 || response.statusCode == 201) {
+          _activeBaseUrl = base;
+          return response;
+        }
+        developer.log(
+          'HTTP ${response.statusCode} dari $base: ${response.body}',
+          name: 'RemoteApiService',
+          level: 900,
+        );
+        throw ApiException(
+          'Server merespons HTTP ${response.statusCode}',
+          statusCode: response.statusCode,
+        );
+      } on ApiException catch (error, stack) {
+        if (error.statusCode != null) rethrow;
+        developer.log(
+          '$base gagal: $error',
+          name: 'RemoteApiService',
+          error: error,
+          stackTrace: stack,
+          level: 900,
+        );
+        lastError = error;
+      } on TimeoutException catch (error, stack) {
+        developer.log(
+          'Timeout $base setelah ${timeout.inSeconds}s: $error',
+          name: 'RemoteApiService',
+          error: error,
+          stackTrace: stack,
+          level: 900,
+        );
+        lastError = const ApiException('Koneksi ke REST API timeout');
+      } on http.ClientException catch (error, stack) {
+        developer.log(
+          'Gagal terhubung ke $base: $error',
+          name: 'RemoteApiService',
+          error: error,
+          stackTrace: stack,
+          level: 900,
+        );
+        lastError = ApiException('Gagal terhubung ke REST API: ${error.message}');
       }
-      developer.log(
-        'HTTP ${response.statusCode}: ${response.body}',
-        name: 'RemoteApiService',
-        level: 900,
-      );
-      throw ApiException(
-        'Server merespons HTTP ${response.statusCode}',
-        statusCode: response.statusCode,
-      );
-    } on ApiException {
-      rethrow;
-    } on TimeoutException catch (error, stack) {
-      developer.log(
-        'Timeout setelah ${requestTimeout.inSeconds}s: $error',
-        name: 'RemoteApiService',
-        error: error,
-        stackTrace: stack,
-        level: 900,
-      );
-      throw const ApiException('Koneksi ke REST API timeout');
-    } on http.ClientException catch (error, stack) {
-      developer.log(
-        'Gagal terhubung: $error',
-        name: 'RemoteApiService',
-        error: error,
-        stackTrace: stack,
-        level: 900,
-      );
-      throw ApiException('Gagal terhubung ke REST API: ${error.message}');
     }
+
+    if (lastError is ApiException) throw lastError;
+    throw const ApiException('Tidak ada endpoint REST API yang bisa dijangkau');
   }
 
   Object _decode(String body) {
@@ -102,7 +139,7 @@ class RemoteApiService {
   }
 
   Future<List<MenuItem>> fetchMenus() async {
-    final response = await _send(() => _client.get(_uri('/menus')));
+    final response = await _send((base) => _client.get(_uri(base, '/menus')));
     final decoded = _decode(response.body);
     if (decoded is! List) {
       throw const ApiException('Format GET /menus harus berupa array');
@@ -116,11 +153,12 @@ class RemoteApiService {
   }
 
   Future<MenuItem> createMenu(MenuItem menu) async {
+    final body = jsonEncode(menu.toJson());
     final response = await _send(
-      () => _client.post(
-        _uri('/menus'),
+      (base) => _client.post(
+        _uri(base, '/menus'),
         headers: _headers,
-        body: jsonEncode(menu.toJson()),
+        body: body,
       ),
     );
     final decoded = _decode(response.body);
@@ -131,11 +169,12 @@ class RemoteApiService {
   }
 
   Future<MenuItem> updateMenu(MenuItem menu) async {
+    final body = jsonEncode(menu.toJson());
     final response = await _send(
-      () => _client.put(
-        _uri('/menus/${Uri.encodeComponent(menu.id)}'),
+      (base) => _client.put(
+        _uri(base, '/menus/${Uri.encodeComponent(menu.id)}'),
         headers: _headers,
-        body: jsonEncode(menu.toJson()),
+        body: body,
       ),
     );
     final decoded = _decode(response.body);
@@ -147,16 +186,17 @@ class RemoteApiService {
 
   Future<void> deleteMenu(String id) async {
     await _send(
-      () => _client.delete(_uri('/menus/${Uri.encodeComponent(id)}')),
+      (base) => _client.delete(_uri(base, '/menus/${Uri.encodeComponent(id)}')),
     );
   }
 
   Future<void> sendOrder(OrderSummary order) async {
+    final body = jsonEncode(order.toJson());
     await _send(
-      () => _client.post(
-        _uri('/orders'),
+      (base) => _client.post(
+        _uri(base, '/orders'),
         headers: _headers,
-        body: jsonEncode(order.toJson()),
+        body: body,
       ),
     );
   }
