@@ -21,6 +21,7 @@ class CartProvider extends ChangeNotifier {
   String? _errorMessage;
   bool _isSubmitting = false;
   OrderSummary? _lastOrder;
+  List<OrderSummary> _orders = [];
 
   List<CartItem> get items => List.unmodifiable(_items);
   int get itemCount => _items.length;
@@ -32,6 +33,7 @@ class CartProvider extends ChangeNotifier {
   bool get isSubmitting => _isSubmitting;
   bool get isEmpty => _items.isEmpty;
   OrderSummary? get lastOrder => _lastOrder;
+  List<OrderSummary> get orders => List.unmodifiable(_orders);
 
   Future<void> addItem(
     MenuItem menu, {
@@ -98,6 +100,12 @@ class CartProvider extends ChangeNotifier {
 
   void setCustomerName(String name) {
     _customerName = name.trim();
+    notifyListeners();
+  }
+
+  /// Memuat riwayat pesanan dari SQLite via repository.
+  Future<void> loadOrders() async {
+    _orders = await _repository.getOrders();
     notifyListeners();
   }
 
