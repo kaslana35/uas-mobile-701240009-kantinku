@@ -44,22 +44,45 @@ npm start
 
 Seed data ada di `mock-api/db.json` (5 menu: 3 Makanan, 1 Minuman, 1 Snack).
 
-### Base URL
+### Base URL & konektivitas (LAN / USB)
 
-Flutter membaca base URL dari environment variable:
+Flutter membaca base URL dari environment variable **saat `flutter run`/build**:
 
 ```bash
+# HP Android lewat Wi-Fi LAN (direkomendasikan — cek IP PC dengan ipconfig)
+flutter run -d nvgeir459hucmz45 \
+  --dart-define=KANTINKU_API_BASE_URL=http://192.168.1.6:3001
+
+# HP Android lewat kabel USB + adb reverse
+adb reverse tcp:3001 tcp:3001
+flutter run -d nvgeir459hucmz45 \
+  --dart-define=KANTINKU_API_BASE_URL=http://localhost:3001
+
 # Emulator Android
 flutter run --dart-define=KANTINKU_API_BASE_URL=http://10.0.2.2:3001
-
-# HP Android sungguhan (ganti IP dengan IP PC yang menjalankan json-server)
-flutter run --dart-define=KANTINKU_API_BASE_URL=http://192.168.1.5:3001
-
-# Flutter web / desktop
-flutter run --dart-define=KANTINKU_API_BASE_URL=http://localhost:3001
 ```
 
-Default bila tidak di-set: `http://10.0.2.2:3001`. Koneksi gagal tidak membuat aplikasi crash — data tetap dibaca dari cache SQLite dan banner **Mode Offline (Cache)** ditampilkan.
+Setelah firewall dibuka, URL LAN bekerja **baik dengan kabel USB terpasang maupun tidak**. `adb reverse` dipakai sebagai cadangan bila Wi-Fi tidak tersedia.
+
+#### Izin firewall Windows (sekali, PowerShell Administrator)
+
+```powershell
+Set-NetConnectionProfile -Name "Bayu" -NetworkCategory Private
+netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound
+New-NetFirewallRule -DisplayName "KantinKu Mock API 3001" -Direction Inbound -Protocol TCP -LocalPort 3001 -Action Allow -Profile Any
+```
+
+> Penting: `BlockInboundAlways` menolak semua koneksi masuk meskipun aturan `Allow` sudah ada. Pastikan berubah menjadi `BlockInbound,AllowOutbound`.
+
+Verifikasi dari HP:
+
+```bash
+adb shell "nc -z -w 2 192.168.1.6 3001 && echo OPEN"
+```
+
+Default bila `--dart-define` tidak di-set: `http://10.0.2.2:3001` (khusus emulator). Koneksi gagal tidak membuat aplikasi crash — data tetap dibaca dari cache SQLite dan banner **Mode Offline (Cache)** ditampilkan.
+
+Catatan: `json-server` v1 beta **tidak mencetak log per-request**. Untuk memastikan API merespons, buka `http://<IP-PC>:3001/menus` di browser atau cek perubahan `mock-api/db.json` setelah memesan.
 
 ## Endpoint
 
