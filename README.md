@@ -11,7 +11,7 @@ Aplikasi katalog menu kantin berbasis **Flutter 3.x / Dart 3.x (Material 3)** de
 | 0 — Setup proyek, API mock, tema, aset | 12 Des 2026 | ✅ Selesai |
 | 1 — Model & `PriceCalculator` + unit test | 13 Des 2026 | ✅ Selesai |
 | 2 — SQLite, REST API, repository hybrid, `MenuProvider` & `CartProvider` | 14 Des 2026 | ✅ Selesai |
-| 3 — 5 layar + Drawer + CRUD | 15 Des 2026 | ⏳ |
+| 3 — 5 layar + Drawer + CRUD | 15 Des 2026 | ✅ Selesai |
 | 4 — Uji, APK release, README, laporan | 16 Des 2026 | ⏳ |
 
 Kontrak kerangka terkunci di [`docs/SKELETON_LOCKED.md`](docs/SKELETON_LOCKED.md).
