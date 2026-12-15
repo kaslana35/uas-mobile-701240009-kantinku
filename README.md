@@ -44,6 +44,16 @@ npm start
 
 Seed data ada di `mock-api/db.json` (5 menu: 3 Makanan, 1 Minuman, 1 Snack).
 
+Terminal sekarang menampilkan **log setiap request**, misalnya:
+
+```
+[08.36.13] GET    /menus 200 17ms
+[08.36.40] POST   /orders 201 5ms
+[08.36.40] DELETE /orders/AGVhVQ-ODeY 200 3ms
+```
+
+Status hijau = 2xx, merah = 4xx/5xx. Ini memudahkan verifikasi bahwa aplikasi benar-benar menghubungi REST API.
+
 ### Base URL & konektivitas (LAN / USB)
 
 Flutter membaca base URL dari environment variable **saat `flutter run`/build**:
@@ -90,7 +100,7 @@ adb shell "nc -z -w 2 192.168.1.6 3001 && echo OPEN"
 
 Default bila `--dart-define` tidak di-set: `http://10.0.2.2:3001` (khusus emulator). Koneksi gagal tidak membuat aplikasi crash — data tetap dibaca dari cache SQLite dan banner **Mode Offline (Cache)** ditampilkan.
 
-Catatan: `json-server` v1 beta **tidak mencetak log per-request**. Untuk memastikan API merespons, buka `http://<IP-PC>:3001/menus` di browser atau cek perubahan `mock-api/db.json` setelah memesan.
+Catatan: `json-server` v1 beta tidak menyediakan log per-request lewat CLI, jadi `mock-api/server.js` membungkus handler-nya untuk mencetak log. Cukup lihat terminal tempat `npm start` dijalankan — atau cek perubahan `mock-api/db.json` setelah memesan.
 
 ## Endpoint
 
