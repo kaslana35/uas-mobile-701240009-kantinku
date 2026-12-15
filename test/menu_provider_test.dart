@@ -68,6 +68,16 @@ void main() {
       expect(provider.status, MenuStatus.ready);
     });
 
+    test('error database ditampilkan sebagai error, bukan offline', () async {
+      repository.syncError = Exception('database error');
+
+      await provider.load();
+
+      expect(provider.status, MenuStatus.error);
+      expect(provider.errorMessage, contains('database error'));
+      expect(provider.isOffline, isFalse);
+    });
+
     test('cache kosong + offline menghasilkan status empty', () async {
       repository.menus.clear();
       repository.offline = true;

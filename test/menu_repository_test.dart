@@ -44,6 +44,7 @@ class FakeLocalDbService extends LocalDbService {
   final List<OrderSummary> orders = [];
   final Set<String> syncedOrders = {};
   bool failDeleteWithFk = false;
+  bool failSyncWithDb = false;
 
   @override
   Future<void> init() async {}
@@ -95,7 +96,10 @@ class FakeLocalDbService extends LocalDbService {
       .toList();
 
   @override
-  Future<List<String>> getPendingDeleteIds() async => pendingDeletes.toList();
+  Future<List<String>> getPendingDeleteIds() async {
+    if (failSyncWithDb) throw FakeDbException('database error');
+    return pendingDeletes.toList();
+  }
 
   @override
   Future<void> markPendingDelete(String id) async => pendingDeletes.add(id);
@@ -225,6 +229,17 @@ void main() {
       expect(local.orders, hasLength(1));
       expect(local.syncedOrders, isEmpty);
       expect(remote.receivedOrders, isEmpty);
+    });
+  });
+
+  group('MenuRepository — error database', () {
+    test('DatabaseException dari sync tidak diubah jadi offline', () async {
+      local.failSyncWithDb = true;
+
+      await expectLater(
+        repository.syncMenus(),
+        throwsA(isA<DatabaseException>()),
+      );
     });
   });
 

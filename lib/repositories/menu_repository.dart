@@ -95,16 +95,9 @@ class MenuRepository {
         level: 900,
       );
       return false;
-    } on DatabaseException catch (error, stack) {
-      developer.log(
-        'Sync gagal (database): $error',
-        name: 'MenuRepository',
-        error: error,
-        stackTrace: stack,
-        level: 900,
-      );
-      return false;
     }
+    // DatabaseException sengaja tidak ditangkap di sini: error database
+    // bukan berarti offline. MenuProvider akan menampilkannya sebagai error.
   }
 
   Future<void> createMenu(MenuItem menu) async {

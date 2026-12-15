@@ -71,9 +71,10 @@ class MenuProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> refresh() => load(force: true);
+  /// Tidak memakai force: sync yang masih berjalan tidak ditumpuk.
+  Future<void> refresh() => load();
 
-  Future<void> retry() => load(force: true);
+  Future<void> retry() => load();
 
   void setSearch(String query) {
     _searchQuery = query;

@@ -9,6 +9,7 @@ class FakeMenuRepository extends MenuRepository {
   final Map<String, MenuItem> menus = {};
   final List<OrderSummary> orders = [];
   bool offline = false;
+  Object? syncError;
   int createCalls = 0;
   int updateCalls = 0;
   int deleteCalls = 0;
@@ -23,7 +24,10 @@ class FakeMenuRepository extends MenuRepository {
   Future<List<MenuItem>> loadMenus() async => getCachedMenus();
 
   @override
-  Future<bool> syncMenus() async => !offline;
+  Future<bool> syncMenus() async {
+    if (syncError != null) throw syncError!;
+    return !offline;
+  }
 
   @override
   Future<void> createMenu(MenuItem menu) async {

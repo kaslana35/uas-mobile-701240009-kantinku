@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+import 'package:synchronized/synchronized.dart';
 
 import '../models/menu_item.dart';
 import '../models/order_summary.dart';
@@ -14,7 +15,13 @@ class LocalDbService {
   final Database? _injected;
   Database? _opened;
 
+  /// Semua operasi tulis diserialisasi agar transaksi tidak bertumpuk.
+  final Lock _writeLock = Lock();
+
   LocalDbService({Database? database}) : _injected = database;
+
+  Future<T> _write<T>(Future<T> Function() action) =>
+      _writeLock.synchronized(action);
 
   Future<Database> get database async {
     final existing = _opened ?? _injected;
@@ -113,52 +120,62 @@ class LocalDbService {
 
   Future<void> upsertMenus(List<MenuItem> menus) async {
     if (menus.isEmpty) return;
-    final db = await database;
-    final batch = db.batch();
-    for (final menu in menus) {
+    await _write(() async {
+      final db = await database;
+      final batch = db.batch();
+      for (final menu in menus) {
+        final row = menu.toMap()
+          ..['is_synced'] = 1
+          ..['pending_delete'] = 0;
+        batch.insert(
+          'menus',
+          row,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
+  Future<void> insertMenu(MenuItem menu) async {
+    await _write(() async {
+      final db = await database;
       final row = menu.toMap()
-        ..['is_synced'] = 1
+        ..['is_synced'] = 0
         ..['pending_delete'] = 0;
-      batch.insert(
+      await db.insert(
         'menus',
         row,
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
-    }
-    await batch.commit(noResult: true);
-  }
-
-  Future<void> insertMenu(MenuItem menu) async {
-    final db = await database;
-    final row = menu.toMap()
-      ..['is_synced'] = 0
-      ..['pending_delete'] = 0;
-    await db.insert(
-      'menus',
-      row,
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    });
   }
 
   Future<void> updateMenu(MenuItem menu) async {
-    final db = await database;
-    final row = menu.toMap()..['is_synced'] = 0;
-    await db.update('menus', row, where: 'id = ?', whereArgs: [menu.id]);
+    await _write(() async {
+      final db = await database;
+      final row = menu.toMap()..['is_synced'] = 0;
+      await db.update('menus', row, where: 'id = ?', whereArgs: [menu.id]);
+    });
   }
 
   Future<void> deleteMenu(String id) async {
-    final db = await database;
-    await db.delete('menus', where: 'id = ?', whereArgs: [id]);
+    await _write(() async {
+      final db = await database;
+      await db.delete('menus', where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   Future<void> markMenuSynced(String id) async {
-    final db = await database;
-    await db.update(
-      'menus',
-      {'is_synced': 1, 'pending_delete': 0},
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await _write(() async {
+      final db = await database;
+      await db.update(
+        'menus',
+        {'is_synced': 1, 'pending_delete': 0},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    });
   }
 
   Future<List<MenuItem>> getPendingMenus() async {
@@ -182,28 +199,34 @@ class LocalDbService {
   }
 
   Future<void> markPendingDelete(String id) async {
-    final db = await database;
-    await db.update(
-      'menus',
-      {'pending_delete': 1, 'is_synced': 0},
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await _write(() async {
+      final db = await database;
+      await db.update(
+        'menus',
+        {'pending_delete': 1, 'is_synced': 0},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    });
   }
 
   Future<void> saveOrder(OrderSummary order) async {
-    final db = await database;
-    await db.transaction((txn) async {
-      await txn.insert('orders', order.toMap());
-      for (final item in order.toItemMaps()) {
-        await txn.insert('order_items', item);
-      }
+    await _write(() async {
+      final db = await database;
+      await db.transaction((txn) async {
+        await txn.insert('orders', order.toMap());
+        for (final item in order.toItemMaps()) {
+          await txn.insert('order_items', item);
+        }
+      });
     });
   }
 
   Future<void> markOrderSynced(String id) async {
-    final db = await database;
-    await db.update('orders', {'is_synced': 1}, where: 'id = ?', whereArgs: [id]);
+    await _write(() async {
+      final db = await database;
+      await db.update('orders', {'is_synced': 1}, where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   Future<List<OrderSummary>> getOrders() async {
