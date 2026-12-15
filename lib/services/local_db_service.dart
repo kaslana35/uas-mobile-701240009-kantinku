@@ -122,18 +122,18 @@ class LocalDbService {
     if (menus.isEmpty) return;
     await _write(() async {
       final db = await database;
-      final batch = db.batch();
+      // Insert per-baris (auto-commit) agar tidak membuka transaksi eksplisit
+      // yang bisa bertumpuk dengan transaksi pesanan.
       for (final menu in menus) {
         final row = menu.toMap()
           ..['is_synced'] = 1
           ..['pending_delete'] = 0;
-        batch.insert(
+        await db.insert(
           'menus',
           row,
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
-      await batch.commit(noResult: true);
     });
   }
 
@@ -213,12 +213,12 @@ class LocalDbService {
   Future<void> saveOrder(OrderSummary order) async {
     await _write(() async {
       final db = await database;
-      await db.transaction((txn) async {
-        await txn.insert('orders', order.toMap());
-        for (final item in order.toItemMaps()) {
-          await txn.insert('order_items', item);
-        }
-      });
+      // Ditulis berurutan di dalam lock; tidak memakai db.transaction agar
+      // tidak terjadi BEGIN bertumpuk saat sinkronisasi berjalan bersamaan.
+      await db.insert('orders', order.toMap());
+      for (final item in order.toItemMaps()) {
+        await db.insert('order_items', item);
+      }
     });
   }
 
