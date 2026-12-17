@@ -1,5 +1,4 @@
 import 'package:kantinku/providers/menu_provider.dart';
-import 'package:kantinku/widgets/app_bottom_nav.dart';
 import 'package:kantinku/widgets/empty_state.dart';
 import 'package:kantinku/widgets/menu_card.dart';
 import 'package:kantinku/widgets/status_banner.dart';
@@ -33,7 +32,6 @@ class CatalogScreen extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: const AppBottomNav(currentIndex: 0),
       body: SafeArea(
         child: Column(
           children: [

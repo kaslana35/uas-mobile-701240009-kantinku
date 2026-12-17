@@ -1,14 +1,11 @@
 import 'package:kantinku/providers/cart_provider.dart';
 import 'package:kantinku/providers/menu_provider.dart';
 import 'package:kantinku/repositories/menu_repository.dart';
-import 'package:kantinku/screens/cart_screen.dart';
-import 'package:kantinku/screens/catalog_screen.dart';
+import 'package:kantinku/screens/main_shell.dart';
 import 'package:kantinku/screens/manage_menu_screen.dart';
 import 'package:kantinku/screens/menu_detail_screen.dart';
-import 'package:kantinku/screens/order_history_screen.dart';
 import 'package:kantinku/screens/order_summary_screen.dart';
 import 'package:kantinku/screens/manage_stall_screen.dart';
-import 'package:kantinku/screens/profile_screen.dart';
 import 'package:kantinku/services/local_db_service.dart';
 import 'package:kantinku/services/remote_api_service.dart';
 import 'package:kantinku/theme/app_theme.dart';
@@ -34,14 +31,14 @@ class KantinKuApp extends StatelessWidget {
   const KantinKuApp({super.key, required this.repository});
 
   static final Map<String, WidgetBuilder> appRoutes = {
-    '/': (context) => const CatalogScreen(),
+    '/': (context) => const MainShell(initialIndex: 0),
     '/menu': (context) => const MenuDetailScreen(),
-    '/cart': (context) => const CartScreen(),
+    '/cart': (context) => const MainShell(initialIndex: 1),
     '/order-summary': (context) => const OrderSummaryScreen(),
-    '/orders': (context) => const OrderHistoryScreen(),
+    '/orders': (context) => const MainShell(initialIndex: 2),
     '/manage-menu': (context) => const ManageMenuScreen(),
     '/manage-stalls': (context) => const ManageStallScreen(),
-    '/profile': (context) => const ProfileScreen(),
+    '/profile': (context) => const MainShell(initialIndex: 3),
   };
 
   @override

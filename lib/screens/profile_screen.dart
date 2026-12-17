@@ -1,5 +1,4 @@
 import 'package:kantinku/theme/app_theme.dart';
-import 'package:kantinku/widgets/app_bottom_nav.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Halaman profil statis (tanpa login) sekaligus pintu masuk mode pengelola.
@@ -10,7 +9,6 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Profil')),
-      bottomNavigationBar: const AppBottomNav(currentIndex: 3),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
         children: [

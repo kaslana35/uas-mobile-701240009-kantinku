@@ -4,8 +4,13 @@ import 'package:material_ui/material_ui.dart';
 /// Navigasi utama versi mockup v1: Menu, Keranjang, Riwayat, Profil.
 class AppBottomNav extends StatelessWidget {
   final int currentIndex;
+  final ValueChanged<int>? onTap;
 
-  const AppBottomNav({super.key, required this.currentIndex});
+  const AppBottomNav({
+    super.key,
+    required this.currentIndex,
+    this.onTap,
+  });
 
   static const List<String> routes = ['/', '/cart', '/orders', '/profile'];
 
@@ -23,7 +28,7 @@ class AppBottomNav extends StatelessWidget {
       unselectedItemColor: AppTheme.mutedCocoa,
       showSelectedLabels: true,
       showUnselectedLabels: true,
-      onTap: (index) => navigate(context, index),
+      onTap: onTap ?? (index) => navigate(context, index),
       items: const [
         BottomNavigationBarItem(
           icon: Icon(Icons.restaurant_menu_rounded),
