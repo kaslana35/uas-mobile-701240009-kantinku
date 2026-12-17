@@ -11,7 +11,7 @@ Aplikasi katalog menu kantin berbasis **Flutter 3.x / Dart 3.x (Material 3)** de
 | 0 — Setup proyek, API mock, tema, aset | 12 Des 2026 | ✅ Selesai |
 | 1 — Model & `PriceCalculator` + unit test | 13 Des 2026 | ✅ Selesai |
 | 2 — SQLite, REST API, repository hybrid, `MenuProvider` & `CartProvider` | 14 Des 2026 | ✅ Selesai |
-| 3 — 5 layar + Drawer + CRUD | 15 Des 2026 | ✅ Selesai |
+| 3 — 5 layar + bottom nav + CRUD menu & lapak | 15–17 Des 2026 | ✅ Selesai |
 | 4 — Uji, APK release, README, laporan | 16 Des 2026 | ⏳ |
 
 Kontrak kerangka terkunci di [`docs/SKELETON_LOCKED.md`](docs/SKELETON_LOCKED.md).
@@ -123,7 +123,7 @@ lib/
   services/              LocalDbService, RemoteApiService
   repositories/          MenuRepository (hybrid fallback)
   providers/             MenuProvider, CartProvider
-  widgets/               AppDrawer dan komponen reusable
+  widgets/               AppBottomNav dan komponen reusable
   screens/               6 halaman
 mock-api/                json-server + db.json
 assets/images/           foto menu & QRIS statis
@@ -133,6 +133,7 @@ screenshots/             bukti 5 layar utama (Hari 5)
 
 ## Catatan
 
-- Dua peran: **Mode Pembeli (Mahasiswa)** dan **Mode Pengelola (Admin)** dipisahkan oleh `Divider` di Drawer, tanpa login.
+- Dua peran: **Mode Pembeli (Mahasiswa)** dan **Mode Pengelola (Admin)**, tanpa login. Navigasi utama memakai bottom nav (Menu, Keranjang, Riwayat, Profil); mode pengelola diakses dari halaman Profil (**Kelola Menu** & **Kelola Lapak**).
+- Setiap menu dimiliki satu lapak; katalog bisa difilter per lapak. Seed 3 lapak di `mock-api/db.json`.
 - Pembayaran hanya `tunai` (Bayar di Kantin) atau `qris` (QRIS / E-Wallet Simulasi).
 - Semua foto menu disimpan lokal di `assets/images/` agar tetap tampil saat offline.

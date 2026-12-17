@@ -14,6 +14,7 @@ class MenuItem {
   final String id;
   final String name;
   final String category;              // 'Makanan' | 'Minuman' | 'Snack'
+  final String stallId;               // id lapak pemilik menu
   final int price;                    // Rupiah, > 0
   final String? description;          // nullable sesuai DBML
   final String? imageUrl;             // path aset lokal, nullable sesuai DBML
@@ -29,6 +30,25 @@ class MenuItem {
   factory MenuItem.fromJson(Map<String, dynamic> json);
   Map<String, dynamic> toJson();
   MenuItem copyWith({...});
+}
+```
+
+### `lib/models/stall.dart`
+```dart
+class Stall {
+  final String id;
+  final String name;
+  final String? ownerName;
+  final String? location;
+  final bool isAvailable;
+  final bool isSynced;
+  final DateTime updatedAt;
+
+  factory Stall.fromMap(Map<String, Object?> map);
+  Map<String, Object?> toMap();
+  factory Stall.fromJson(Map<String, dynamic> json);
+  Map<String, dynamic> toJson();
+  Stall copyWith({...});
 }
 ```
 
@@ -204,16 +224,16 @@ class CartProvider extends ChangeNotifier {
 
 | Route | Widget | Peran |
 |---|---|---|
-| `/` | `CatalogScreen` | Pembeli — katalog, search, filter, banner online/offline, tombol Sync |
+| `/` | `CatalogScreen` | Pembeli — katalog, search, filter kategori & lapak, banner online/offline, tombol Sync |
 | `/menu` | `MenuDetailScreen` | Pembeli — argumen `MenuItem`; stok habis, rating/ulasan, catatan, sticky bar |
 | `/cart` | `CartScreen` | Pembeli — keranjang + metode pembayaran |
 | `/order-summary` | `OrderSummaryScreen` | Pembeli — argumen `OrderSummary`; struk & status sync |
 | `/orders` | `OrderHistoryScreen` | Pembeli — riwayat dari SQLite |
-| `/manage-menu` | `ManageMenuScreen` | Pengelola — CRUD + validasi + dialog hapus |
+| `/profile` | `ProfileScreen` | Profil + pintu masuk mode pengelola |
+| `/manage-menu` | `ManageMenuScreen` | Pengelola — CRUD menu + validasi + dialog hapus |
+| `/manage-stalls` | `ManageStallScreen` | Pengelola — CRUD lapak + validasi + dialog hapus |
 
-`lib/widgets/app_drawer.dart` — Drawer dengan `Divider` dan dua label:
-* **Mode Pembeli (Mahasiswa):** Katalog Menu (`/`), Keranjang Saya (`/cart`), Riwayat Pesanan (`/orders`)
-* **Mode Pengelola (Admin):** Kelola Menu (`/manage-menu`)
+`lib/widgets/app_bottom_nav.dart` — `BottomNavigationBar` 4 tab: **Menu** (`/`), **Keranjang** (`/cart`), **Riwayat** (`/orders`), **Profil** (`/profile`). Halaman Detail/Struk adalah sub-page tanpa bottom nav. Mode Pengelola diakses dari Profil.
 
 ---
 
@@ -224,17 +244,23 @@ Base URL: `String.fromEnvironment('KANTINKU_API_BASE_URL', defaultValue: 'http:/
 | Method | Endpoint | Fungsi |
 |---|---|---|
 | `GET` | `/menus` | Sync katalog |
+| `GET` | `/stalls` | Sync daftar lapak |
 | `GET` | `/orders` | Riwayat (opsional) |
 | `POST` | `/menus` | Tambah menu |
 | `PUT` | `/menus/:id` | Ubah menu |
 | `DELETE` | `/menus/:id` | Hapus menu |
+| `POST` | `/stalls` | Tambah lapak |
+| `PUT` | `/stalls/:id` | Ubah lapak |
+| `DELETE` | `/stalls/:id` | Hapus lapak |
 | `POST` | `/orders` | Kirim pesanan + `items[]` |
 
 Timeout: 8 detik. Sukses = HTTP 200/201 → `isSynced = 1`; gagal → `isSynced = 0` + banner offline/error.
 
-## Skema SQLite (3 tabel)
+## Skema SQLite (4 tabel)
 
-`menus(id TEXT PK, name, category, price, description, image_url, rating REAL DEFAULT 4.8, review_count INTEGER DEFAULT 0, review_preview_1 TEXT, review_preview_2 TEXT, is_available INTEGER DEFAULT 1, is_synced INTEGER DEFAULT 0, pending_delete INTEGER DEFAULT 0, updated_at TEXT)`
+`stalls(id TEXT PK, name, owner_name, location, is_available INTEGER DEFAULT 1, is_synced INTEGER DEFAULT 0, pending_delete INTEGER DEFAULT 0, updated_at TEXT)`
+
+`menus(id TEXT PK, name, category, stall_id TEXT FK RESTRICT, price, description, image_url, rating REAL DEFAULT 4.8, review_count INTEGER DEFAULT 0, review_preview_1 TEXT, review_preview_2 TEXT, is_available INTEGER DEFAULT 1, is_synced INTEGER DEFAULT 0, pending_delete INTEGER DEFAULT 0, updated_at TEXT)`
 
 > `pending_delete` adalah tombstone cache lokal untuk hapus offline; tidak dikirim ke REST API. `deleteMenu`gagal karena FK `RESTRICT` juga ditandai tombstone agar baris tetap tersembunyi.
 

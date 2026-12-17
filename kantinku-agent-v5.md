@@ -13,10 +13,11 @@ Dokumen ini adalah kontrak operasional (*guardrails*) bagi AI coding agent dalam
 ### 1.2 Pembagian Tanggung Jawab Arsitektur & Peran Pengguna
 1. **REST API (`RemoteApiService` — Backend Utama *Online*):** Berperan sebagai sumber data *online* untuk mengambil daftar menu, operasi CRUD menu, dan mengirim pesanan dalam format JSON (`fromJson`/`toJson`).
 2. **SQLite (`LocalDbService` — *Cache* Lokal & Ketahanan *Offline*):** Menyimpan salinan (*cache*) daftar menu dan riwayat pesanan di perangkat (`fromMap`/`toMap`) agar aplikasi tetap berjalan lancar tanpa *crash* saat koneksi terputus (*offline*).
-3. **Dua Peran Pengguna di Drawer (Tanpa Login):**
-   * Navigasi `Drawer` (ikon garis 3 di pojok kiri `AppBar`) wajib memisahkan akses menjadi dua bagian dengan `Divider` dan label:
-     * **Mode Pembeli (Mahasiswa):** Katalog Menu, Keranjang Saya, Riwayat Pesanan.
-     * **Mode Pengelola (Admin):** Kelola Menu (CRUD).
+3. **Dua Peran Pengguna via Bottom Navigation (Tanpa Login):**
+   * Navigasi utama memakai `BottomNavigationBar` dengan 4 tab: **Menu, Keranjang, Riwayat, Profil**.
+   * **Mode Pembeli (Mahasiswa):** Katalog Menu, Keranjang, Riwayat Pesanan, Profil.
+   * **Mode Pengelola (Admin):** diakses dari halaman **Profil** lewat tautan **Kelola Menu** dan **Kelola Lapak** (CRUD keduanya).
+   * Katalog dapat difilter per **lapak**; setiap menu dimiliki satu lapak.
 4. **Closed-World Payment & Order State:**
    * Metode pembayaran hanya memiliki dua nilai valid: `tunai` (*Bayar di Kantin*) dan `qris` (*QRIS / E-Wallet Simulasi*).
    * Status pembayaran hanya boleh bernilai tegas: `Menunggu Pembayaran di Kantin` (untuk `tunai`) atau `Lunas (QRIS)` (setelah konfirmasi simulasi `qris`).

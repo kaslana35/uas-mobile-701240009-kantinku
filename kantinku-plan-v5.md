@@ -76,7 +76,7 @@ Aplikasi **KantinKu** dinyatakan siap kumpul apabila memenuhi seluruh poin berik
 
 ### Hari 5 (17–18 Des 2026) — Phase 4: Antarmuka UI (5 Layar + Drawer) & CRUD
 * **Tugas:**
-  * Bangun `AppDrawer` dengan pemisah **Mode Pembeli** (Katalog, Keranjang, Riwayat Pesanan) dan **Mode Pengelola** (Kelola Menu).
+  * Bangun `AppBottomNav` (Menu, Keranjang, Riwayat, Profil) + `ProfileScreen` sebagai pintu **Kelola Menu** dan **Kelola Lapak**; tambah `ManageStallScreen` (CRUD lapak) dan filter katalog per lapak.
   * Bangun `CatalogScreen` (banner Online/Offline + tombol Sync, search bar, filter chip, grid kartu menu, penanganan *loading/empty/error*).
   * Bangun `MenuDetailScreen` (foto hero, status Tersedia/Habis, rating & ulasan ringkas *read-only*, deskripsi, input catatan pembeli, dan *sticky bottom bar* pengatur jumlah + pratinjau subtotal; tombol nonaktif saat stok habis).
   * Bangun `CartScreen` (daftar item beserta catatan, pilihan metode pembayaran **Bayar di Kantin (Tunai)** & **QRIS / E-Wallet Simulasi** beserta tampilan QR statis + tombol konfirmasi bayar).
