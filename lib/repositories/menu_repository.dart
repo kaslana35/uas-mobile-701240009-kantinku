@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart' show DatabaseException;
 
 import '../models/menu_item.dart';
 import '../models/order_summary.dart';
+import '../models/stall.dart';
 import '../services/local_db_service.dart';
 import '../services/remote_api_service.dart';
 
@@ -32,7 +33,71 @@ class MenuRepository {
     return local.getMenus();
   }
 
+  Future<List<Stall>> getStalls() => local.getStalls();
+
+  /// Sinkronisasi lapak dilakukan lebih dulu karena menu mereferensikannya.
+  Future<bool> syncStalls() async {
+    try {
+      for (final id in await local.getPendingStallDeleteIds()) {
+        try {
+          await remote.deleteStall(id);
+          await local.deleteStall(id);
+        } on ApiException catch (error, stack) {
+          developer.log(
+            'Pending delete stall $id gagal: $error',
+            name: 'MenuRepository',
+            error: error,
+            stackTrace: stack,
+            level: 900,
+          );
+          if (error.statusCode != 404) return false;
+        } on DatabaseException catch (error, stack) {
+          developer.log(
+            'Pending delete stall $id terkendala FK: $error',
+            name: 'MenuRepository',
+            error: error,
+            stackTrace: stack,
+            level: 900,
+          );
+        }
+      }
+
+      for (final stall in await local.getPendingStalls()) {
+        try {
+          await remote.updateStall(stall);
+        } on ApiException catch (error, stack) {
+          if (error.statusCode != 404) {
+            developer.log(
+              'Sinkron stall ${stall.id} gagal: $error',
+              name: 'MenuRepository',
+              error: error,
+              stackTrace: stack,
+              level: 900,
+            );
+            return false;
+          }
+          await remote.createStall(stall);
+        }
+        await local.markStallSynced(stall.id);
+      }
+
+      final remoteStalls = await remote.fetchStalls();
+      await local.upsertStalls(remoteStalls);
+      return true;
+    } on ApiException catch (error, stack) {
+      developer.log(
+        'Sync stall gagal (offline): $error',
+        name: 'MenuRepository',
+        error: error,
+        stackTrace: stack,
+        level: 900,
+      );
+      return false;
+    }
+  }
+
   Future<bool> syncMenus() async {
+    if (!await syncStalls()) return false;
     try {
       for (final id in await local.getPendingDeleteIds()) {
         try {
@@ -182,4 +247,69 @@ class MenuRepository {
   }
 
   Future<List<OrderSummary>> getOrders() => local.getOrders();
+
+  // --- Lapak ---
+
+  Future<void> createStall(Stall stall) async {
+    await local.insertStall(stall);
+    try {
+      await remote.createStall(stall);
+      await local.markStallSynced(stall.id);
+    } on ApiException catch (error, stack) {
+      developer.log(
+        'createStall ${stall.id} pending: $error',
+        name: 'MenuRepository',
+        error: error,
+        stackTrace: stack,
+        level: 900,
+      );
+      if (error.statusCode != null) rethrow;
+    }
+  }
+
+  Future<void> updateStall(Stall stall) async {
+    await local.updateStall(stall);
+    try {
+      await remote.updateStall(stall);
+      await local.markStallSynced(stall.id);
+    } on ApiException catch (error, stack) {
+      developer.log(
+        'updateStall ${stall.id} pending: $error',
+        name: 'MenuRepository',
+        error: error,
+        stackTrace: stack,
+        level: 900,
+      );
+      if (error.statusCode != null) rethrow;
+    }
+  }
+
+  Future<void> deleteStall(String id) async {
+    try {
+      await remote.deleteStall(id);
+      await local.deleteStall(id);
+    } on ApiException catch (error, stack) {
+      developer.log(
+        'deleteStall $id: $error',
+        name: 'MenuRepository',
+        error: error,
+        stackTrace: stack,
+        level: 900,
+      );
+      await local.markStallPendingDelete(id);
+      if (error.statusCode != null) rethrow;
+    } on DatabaseException catch (error, stack) {
+      developer.log(
+        'deleteStall $id terkendala FK: $error',
+        name: 'MenuRepository',
+        error: error,
+        stackTrace: stack,
+        level: 900,
+      );
+      await local.markStallPendingDelete(id);
+      throw const RepositoryException(
+        'Lapak masih memiliki menu sehingga tidak dapat dihapus permanen.',
+      );
+    }
+  }
 }

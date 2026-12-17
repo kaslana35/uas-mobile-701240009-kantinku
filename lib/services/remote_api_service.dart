@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/menu_item.dart';
 import '../models/order_summary.dart';
+import '../models/stall.dart';
 
 /// Kegagalan jaringan atau HTTP 4xx/5xx. Tidak pernah ditelan diam-diam.
 class ApiException implements Exception {
@@ -198,6 +199,60 @@ class RemoteApiService {
         headers: _headers,
         body: body,
       ),
+    );
+  }
+
+  // --- Lapak ---
+
+  Future<List<Stall>> fetchStalls() async {
+    final response = await _send((base) => _client.get(_uri(base, '/stalls')));
+    final decoded = _decode(response.body);
+    if (decoded is! List) {
+      throw const ApiException('Format GET /stalls harus berupa array');
+    }
+    return decoded.map((entry) {
+      if (entry is! Map) {
+        throw const ApiException('Setiap lapak harus berupa objek JSON');
+      }
+      return Stall.fromJson(Map<String, dynamic>.from(entry));
+    }).toList();
+  }
+
+  Future<Stall> createStall(Stall stall) async {
+    final body = jsonEncode(stall.toJson());
+    final response = await _send(
+      (base) => _client.post(
+        _uri(base, '/stalls'),
+        headers: _headers,
+        body: body,
+      ),
+    );
+    final decoded = _decode(response.body);
+    if (decoded is! Map) {
+      throw const ApiException('Format POST /stalls harus berupa objek');
+    }
+    return Stall.fromJson(Map<String, dynamic>.from(decoded));
+  }
+
+  Future<Stall> updateStall(Stall stall) async {
+    final body = jsonEncode(stall.toJson());
+    final response = await _send(
+      (base) => _client.put(
+        _uri(base, '/stalls/${Uri.encodeComponent(stall.id)}'),
+        headers: _headers,
+        body: body,
+      ),
+    );
+    final decoded = _decode(response.body);
+    if (decoded is! Map) {
+      throw const ApiException('Format PUT /stalls/:id harus berupa objek');
+    }
+    return Stall.fromJson(Map<String, dynamic>.from(decoded));
+  }
+
+  Future<void> deleteStall(String id) async {
+    await _send(
+      (base) => _client.delete(_uri(base, '/stalls/${Uri.encodeComponent(id)}')),
     );
   }
 }

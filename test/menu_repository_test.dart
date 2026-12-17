@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kantinku/models/cart_item.dart';
 import 'package:kantinku/models/menu_item.dart';
 import 'package:kantinku/models/order_summary.dart';
+import 'package:kantinku/models/stall.dart';
 import 'package:kantinku/repositories/menu_repository.dart';
 import 'package:kantinku/services/local_db_service.dart';
 import 'package:kantinku/services/remote_api_service.dart';
@@ -43,6 +44,9 @@ class FakeLocalDbService extends LocalDbService {
   final Set<String> pendingDeletes = {};
   final List<OrderSummary> orders = [];
   final Set<String> syncedOrders = {};
+  final Map<String, Stall> stalls = {};
+  final Set<String> pendingStallDeletes = {};
+  bool failStallSyncWithDb = false;
   bool failDeleteWithFk = false;
   bool failSyncWithDb = false;
 
@@ -112,10 +116,68 @@ class FakeLocalDbService extends LocalDbService {
 
   @override
   Future<List<OrderSummary>> getOrders() async => orders;
+
+  @override
+  Future<List<Stall>> getStalls() async => stalls.values
+      .where((stall) => !pendingStallDeletes.contains(stall.id))
+      .toList();
+
+  @override
+  Future<Stall?> getStall(String id) async => stalls[id];
+
+  @override
+  Future<void> upsertStalls(List<Stall> items) async {
+    for (final item in items) {
+      stalls[item.id] = item.copyWith(isSynced: true);
+      pendingStallDeletes.remove(item.id);
+    }
+  }
+
+  @override
+  Future<void> insertStall(Stall item) async =>
+      stalls[item.id] = item.copyWith(isSynced: false);
+
+  @override
+  Future<void> updateStall(Stall item) async {
+    if (stalls.containsKey(item.id)) {
+      stalls[item.id] = item.copyWith(isSynced: false);
+    }
+  }
+
+  @override
+  Future<void> deleteStall(String id) async {
+    if (failDeleteWithFk) {
+      throw FakeDbException('FOREIGN KEY constraint failed');
+    }
+    stalls.remove(id);
+    pendingStallDeletes.remove(id);
+  }
+
+  @override
+  Future<void> markStallSynced(String id) async {
+    final item = stalls[id];
+    if (item != null) stalls[id] = item.copyWith(isSynced: true);
+  }
+
+  @override
+  Future<List<Stall>> getPendingStalls() async => stalls.values
+      .where((stall) => !stall.isSynced && !pendingStallDeletes.contains(stall.id))
+      .toList();
+
+  @override
+  Future<List<String>> getPendingStallDeleteIds() async {
+    if (failStallSyncWithDb) throw FakeDbException('database error');
+    return pendingStallDeletes.toList();
+  }
+
+  @override
+  Future<void> markStallPendingDelete(String id) async =>
+      pendingStallDeletes.add(id);
 }
 
 class FakeRemoteApiService extends RemoteApiService {
   final Map<String, MenuItem> menus = {};
+  final Map<String, Stall> stalls = {};
   final List<OrderSummary> receivedOrders = [];
   bool offline = false;
 
@@ -159,6 +221,38 @@ class FakeRemoteApiService extends RemoteApiService {
   Future<void> sendOrder(OrderSummary order) async {
     _check();
     receivedOrders.add(order);
+  }
+
+  @override
+  Future<List<Stall>> fetchStalls() async {
+    _check();
+    return stalls.values.toList();
+  }
+
+  @override
+  Future<Stall> createStall(Stall stall) async {
+    _check();
+    stalls[stall.id] = stall;
+    return stall;
+  }
+
+  @override
+  Future<Stall> updateStall(Stall stall) async {
+    _check();
+    if (!stalls.containsKey(stall.id)) {
+      throw ApiException('not found', statusCode: 404);
+    }
+    stalls[stall.id] = stall;
+    return stall;
+  }
+
+  @override
+  Future<void> deleteStall(String id) async {
+    _check();
+    if (!stalls.containsKey(id)) {
+      throw ApiException('not found', statusCode: 404);
+    }
+    stalls.remove(id);
   }
 }
 

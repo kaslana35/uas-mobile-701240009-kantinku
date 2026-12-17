@@ -6,11 +6,12 @@ import 'package:synchronized/synchronized.dart';
 
 import '../models/menu_item.dart';
 import '../models/order_summary.dart';
+import '../models/stall.dart';
 
 /// Cache lokal SQLite: tabel menus, orders, dan order_items.
 class LocalDbService {
   static const String dbName = 'kantinku.db';
-  static const int dbVersion = 1;
+  static const int dbVersion = 2;
 
   final Database? _injected;
   Database? _opened;
@@ -42,9 +43,11 @@ class LocalDbService {
       onCreate: (db, _) async => _createTables(db),
       onUpgrade: (db, oldVersion, _) async {
         developer.log('Upgrade DB $oldVersion -> $dbVersion', name: 'LocalDbService');
+        // Perubahan skema: tabel stalls baru + menus.stall_id.
         await db.execute('DROP TABLE IF EXISTS order_items');
         await db.execute('DROP TABLE IF EXISTS orders');
         await db.execute('DROP TABLE IF EXISTS menus');
+        await db.execute('DROP TABLE IF EXISTS stalls');
         await _createTables(db);
       },
     );
@@ -52,10 +55,23 @@ class LocalDbService {
 
   Future<void> _createTables(Database db) async {
     await db.execute('''
+      CREATE TABLE stalls (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        owner_name TEXT,
+        location TEXT,
+        is_available INTEGER NOT NULL DEFAULT 1,
+        is_synced INTEGER NOT NULL DEFAULT 0,
+        pending_delete INTEGER NOT NULL DEFAULT 0,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
       CREATE TABLE menus (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
         category TEXT NOT NULL,
+        stall_id TEXT NOT NULL DEFAULT '' REFERENCES stalls(id) ON DELETE RESTRICT,
         price INTEGER NOT NULL,
         description TEXT,
         image_url TEXT,
@@ -264,5 +280,108 @@ class LocalDbService {
       orderBy: 'id ASC',
     );
     return OrderSummary.fromMap(rows.first, items);
+  }
+
+  // --- Lapak ---
+
+  Future<List<Stall>> getStalls() async {
+    final db = await database;
+    final rows = await db.query(
+      'stalls',
+      where: 'pending_delete = 0',
+      orderBy: 'name ASC',
+    );
+    return rows.map(Stall.fromMap).toList();
+  }
+
+  Future<Stall?> getStall(String id) async {
+    final db = await database;
+    final rows = await db.query('stalls', where: 'id = ?', whereArgs: [id], limit: 1);
+    if (rows.isEmpty) return null;
+    return Stall.fromMap(rows.first);
+  }
+
+  Future<void> upsertStalls(List<Stall> stalls) async {
+    if (stalls.isEmpty) return;
+    await _write(() async {
+      final db = await database;
+      for (final stall in stalls) {
+        final row = stall.toMap()
+          ..['is_synced'] = 1
+          ..['pending_delete'] = 0;
+        await db.insert('stalls', row,
+            conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+    });
+  }
+
+  Future<void> insertStall(Stall stall) async {
+    await _write(() async {
+      final db = await database;
+      final row = stall.toMap()
+        ..['is_synced'] = 0
+        ..['pending_delete'] = 0;
+      await db.insert('stalls', row,
+          conflictAlgorithm: ConflictAlgorithm.replace);
+    });
+  }
+
+  Future<void> updateStall(Stall stall) async {
+    await _write(() async {
+      final db = await database;
+      final row = stall.toMap()..['is_synced'] = 0;
+      await db.update('stalls', row, where: 'id = ?', whereArgs: [stall.id]);
+    });
+  }
+
+  Future<void> deleteStall(String id) async {
+    await _write(() async {
+      final db = await database;
+      await db.delete('stalls', where: 'id = ?', whereArgs: [id]);
+    });
+  }
+
+  Future<void> markStallSynced(String id) async {
+    await _write(() async {
+      final db = await database;
+      await db.update(
+        'stalls',
+        {'is_synced': 1, 'pending_delete': 0},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    });
+  }
+
+  Future<List<Stall>> getPendingStalls() async {
+    final db = await database;
+    final rows = await db.query(
+      'stalls',
+      where: 'pending_delete = 0 AND is_synced = 0',
+      orderBy: 'updated_at ASC',
+    );
+    return rows.map(Stall.fromMap).toList();
+  }
+
+  Future<List<String>> getPendingStallDeleteIds() async {
+    final db = await database;
+    final rows = await db.query(
+      'stalls',
+      columns: ['id'],
+      where: 'pending_delete = 1',
+    );
+    return rows.map((row) => row['id'] as String).toList();
+  }
+
+  Future<void> markStallPendingDelete(String id) async {
+    await _write(() async {
+      final db = await database;
+      await db.update(
+        'stalls',
+        {'pending_delete': 1, 'is_synced': 0},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    });
   }
 }

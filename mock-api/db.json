@@ -1,9 +1,39 @@
 {
+  "stalls": [
+    {
+      "id": "S-001",
+      "name": "Lapak Bu Sari",
+      "ownerName": "Bu Sari",
+      "location": "Kantin Utama - Lapak 1",
+      "isAvailable": 1,
+      "isSynced": 1,
+      "updatedAt": "2026-12-17T08:00:00Z"
+    },
+    {
+      "id": "S-002",
+      "name": "Lapak Pak Budi",
+      "ownerName": "Pak Budi",
+      "location": "Kantin Utama - Lapak 2",
+      "isAvailable": 1,
+      "isSynced": 1,
+      "updatedAt": "2026-12-17T08:00:00Z"
+    },
+    {
+      "id": "S-003",
+      "name": "Lapak Kampus",
+      "ownerName": "Kantin Kampus",
+      "location": "Kantin Utama - Lapak 3",
+      "isAvailable": 1,
+      "isSynced": 1,
+      "updatedAt": "2026-12-17T08:00:00Z"
+    }
+  ],
   "menus": [
     {
       "id": "M-001",
       "name": "Nasi Goreng Spesial",
       "category": "Makanan",
+      "stallId": "S-001",
       "price": 15000,
       "description": "Nasi goreng khas Indonesia dengan telur mata sapi, sate ayam, kerupuk, dan acar. Favorit di kampus!",
       "imageUrl": "assets/images/nasi_goreng.png",
@@ -19,6 +49,7 @@
       "id": "M-002",
       "name": "Es Teh Manis",
       "category": "Minuman",
+      "stallId": "S-003",
       "price": 5000,
       "description": "Teh manis dingin, penyerta pas untuk makan siang.",
       "imageUrl": "assets/images/es_teh_manis.png",
@@ -34,6 +65,7 @@
       "id": "M-003",
       "name": "Mie Goreng Jawa",
       "category": "Makanan",
+      "stallId": "S-001",
       "price": 13000,
       "description": "Mie goreng bumbu Jawa dengan irisan ayam dan sayur.",
       "imageUrl": "assets/images/mie_goreng_jawa.png",
@@ -49,6 +81,7 @@
       "id": "M-004",
       "name": "Ayam Geprek + Nasi",
       "category": "Makanan",
+      "stallId": "S-002",
       "price": 18000,
       "description": "Ayam geprek crispy dengan sambal bawang dan nasi hangat.",
       "imageUrl": "assets/images/ayam_geprek_nasi.png",
@@ -64,6 +97,7 @@
       "id": "M-005",
       "name": "Pisang Goreng",
       "category": "Snack",
+      "stallId": "S-003",
       "price": 8000,
       "description": "Pisang goreng krispi, camilan penutup yang pas.",
       "imageUrl": "assets/images/pisang_goreng.png",
@@ -76,5 +110,6 @@
       "updatedAt": "2026-12-12T08:00:00Z"
     }
   ],
-  "orders": []
+  "orders": [],
+  "$schema": "./node_modules/json-server/schema.json"
 }
