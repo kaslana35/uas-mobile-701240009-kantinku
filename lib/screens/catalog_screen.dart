@@ -1,5 +1,5 @@
 import 'package:kantinku/providers/menu_provider.dart';
-import 'package:kantinku/widgets/app_drawer.dart';
+import 'package:kantinku/widgets/app_bottom_nav.dart';
 import 'package:kantinku/widgets/empty_state.dart';
 import 'package:kantinku/widgets/menu_card.dart';
 import 'package:kantinku/widgets/status_banner.dart';
@@ -33,7 +33,7 @@ class CatalogScreen extends StatelessWidget {
           ),
         ],
       ),
-      drawer: const AppDrawer(),
+      bottomNavigationBar: const AppBottomNav(currentIndex: 0),
       body: SafeArea(
         child: Column(
           children: [
@@ -50,6 +50,27 @@ class CatalogScreen extends StatelessWidget {
                   hintText: 'Cari menu...',
                   prefixIcon: Icon(Icons.search),
                 ),
+              ),
+            ),
+            SizedBox(
+              height: 52,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                scrollDirection: Axis.horizontal,
+                itemCount: menuProvider.stalls.length + 1,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final isAll = index == 0;
+                  final value =
+                      isAll ? 'Semua' : menuProvider.stalls[index - 1].id;
+                  final label =
+                      isAll ? 'Semua Lapak' : menuProvider.stalls[index - 1].name;
+                  return FilterChip(
+                    label: Text(label),
+                    selected: menuProvider.selectedStall == value,
+                    onSelected: (_) => menuProvider.setStall(value),
+                  );
+                },
               ),
             ),
             SizedBox(
@@ -98,7 +119,7 @@ class CatalogScreen extends StatelessWidget {
             : 'Menu tidak ditemukan',
         subtitle: provider.allMenus.isEmpty
             ? 'Sinkronkan dengan REST API atau coba lagi nanti.'
-            : 'Coba kata kunci atau kategori lain.',
+            : 'Coba kata kunci, kategori, atau lapak lain.',
         onAction: () => provider.retry(),
       );
     }
@@ -116,6 +137,7 @@ class CatalogScreen extends StatelessWidget {
         final menu = menus[index];
         return MenuCard(
           menu: menu,
+          stallName: provider.stallName(menu.stallId),
           onTap: () =>
               Navigator.of(context).pushNamed('/menu', arguments: menu),
         );

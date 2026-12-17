@@ -2,7 +2,6 @@ import 'package:kantinku/models/menu_item.dart';
 import 'package:kantinku/providers/cart_provider.dart';
 import 'package:kantinku/theme/app_theme.dart';
 import 'package:kantinku/utils/price_calculator.dart';
-import 'package:kantinku/widgets/app_drawer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -29,7 +28,6 @@ class _MenuDetailScreenState extends State<MenuDetailScreen> {
     if (arguments is! MenuItem) {
       return Scaffold(
         appBar: AppBar(title: const Text('Detail Menu')),
-        drawer: const AppDrawer(),
         body: const Center(child: Text('Menu tidak ditemukan.')),
       );
     }
@@ -45,7 +43,6 @@ class _MenuDetailScreenState extends State<MenuDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Detail Menu')),
-      drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
           children: [

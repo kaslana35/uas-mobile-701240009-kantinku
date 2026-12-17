@@ -10,7 +10,7 @@ void main() {
     await tester.pumpWidget(KantinKuApp(repository: FakeMenuRepository()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.menu));
+    await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kelola Menu'));
     await tester.pumpAndSettle();

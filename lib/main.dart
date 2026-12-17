@@ -7,6 +7,8 @@ import 'package:kantinku/screens/manage_menu_screen.dart';
 import 'package:kantinku/screens/menu_detail_screen.dart';
 import 'package:kantinku/screens/order_history_screen.dart';
 import 'package:kantinku/screens/order_summary_screen.dart';
+import 'package:kantinku/screens/manage_stall_screen.dart';
+import 'package:kantinku/screens/profile_screen.dart';
 import 'package:kantinku/services/local_db_service.dart';
 import 'package:kantinku/services/remote_api_service.dart';
 import 'package:kantinku/theme/app_theme.dart';
@@ -38,6 +40,8 @@ class KantinKuApp extends StatelessWidget {
     '/order-summary': (context) => const OrderSummaryScreen(),
     '/orders': (context) => const OrderHistoryScreen(),
     '/manage-menu': (context) => const ManageMenuScreen(),
+    '/manage-stalls': (context) => const ManageStallScreen(),
+    '/profile': (context) => const ProfileScreen(),
   };
 
   @override

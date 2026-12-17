@@ -6,9 +6,15 @@ import 'package:material_ui/material_ui.dart';
 /// Kartu menu di grid katalog.
 class MenuCard extends StatelessWidget {
   final MenuItem menu;
+  final String stallName;
   final VoidCallback onTap;
 
-  const MenuCard({super.key, required this.menu, required this.onTap});
+  const MenuCard({
+    super.key,
+    required this.menu,
+    this.stallName = '',
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +41,16 @@ class MenuCard extends StatelessWidget {
                       color: AppTheme.cocoa,
                     ),
                   ),
+                  if (stallName.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      stallName,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppTheme.mutedCocoa,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 6),
                   Text(
                     PriceCalculator.formatRupiah(menu.price),

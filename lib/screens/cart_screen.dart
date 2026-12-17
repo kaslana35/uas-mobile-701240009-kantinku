@@ -3,7 +3,7 @@ import 'package:kantinku/models/order_summary.dart';
 import 'package:kantinku/providers/cart_provider.dart';
 import 'package:kantinku/theme/app_theme.dart';
 import 'package:kantinku/utils/price_calculator.dart';
-import 'package:kantinku/widgets/app_drawer.dart';
+import 'package:kantinku/widgets/app_bottom_nav.dart';
 import 'package:kantinku/widgets/empty_state.dart';
 import 'package:kantinku/widgets/qris_panel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,7 +48,7 @@ class _CartScreenState extends State<CartScreen> {
             ),
         ],
       ),
-      drawer: const AppDrawer(),
+      bottomNavigationBar: const AppBottomNav(currentIndex: 1),
       body: cart.isEmpty
           ? EmptyState(
               icon: Icons.shopping_bag_outlined,

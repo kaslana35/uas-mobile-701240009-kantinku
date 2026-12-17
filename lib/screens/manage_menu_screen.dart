@@ -2,7 +2,6 @@ import 'package:kantinku/models/menu_item.dart';
 import 'package:kantinku/providers/menu_provider.dart';
 import 'package:kantinku/theme/app_theme.dart';
 import 'package:kantinku/utils/price_calculator.dart';
-import 'package:kantinku/widgets/app_drawer.dart';
 import 'package:kantinku/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -33,7 +32,6 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Kelola Menu')),
-      drawer: const AppDrawer(),
       body: provider.menus.isEmpty
           ? EmptyState(
               icon: Icons.restaurant_menu_rounded,
@@ -94,6 +92,8 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
         ? menu.imageUrl!
         : _menuAssets.keys.first;
     var category = menu?.category ?? 'Makanan';
+    var stallId = menu?.stallId ??
+        (provider.stalls.isNotEmpty ? provider.stalls.first.id : '');
     var available = menu?.isAvailable ?? true;
 
     showDialog<void>(
@@ -128,6 +128,22 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
                         );
                       }).toList(),
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownMenu<String>(
+                    initialSelection: stallId.isEmpty ? null : stallId,
+                    expandedInsets: EdgeInsets.zero,
+                    label: const Text('Lapak'),
+                    onSelected: (value) =>
+                        setDialogState(() => stallId = value ?? ''),
+                    dropdownMenuEntries: provider.stalls
+                        .map(
+                          (stall) => DropdownMenuEntry<String>(
+                            value: stall.id,
+                            label: stall.name,
+                          ),
+                        )
+                        .toList(),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -211,6 +227,7 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
                   id: menu?.id ?? 'M-${DateTime.now().millisecondsSinceEpoch}',
                   name: nameController.text.trim(),
                   category: category,
+                  stallId: stallId,
                   price: int.parse(priceController.text.trim()),
                   description: descriptionController.text.trim().isEmpty
                       ? null

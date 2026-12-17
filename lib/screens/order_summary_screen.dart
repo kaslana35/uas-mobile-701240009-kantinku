@@ -2,7 +2,6 @@ import 'package:kantinku/models/order_summary.dart';
 import 'package:kantinku/providers/menu_provider.dart';
 import 'package:kantinku/theme/app_theme.dart';
 import 'package:kantinku/utils/price_calculator.dart';
-import 'package:kantinku/widgets/app_drawer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -15,7 +14,6 @@ class OrderSummaryScreen extends StatelessWidget {
     if (arguments is! OrderSummary) {
       return Scaffold(
         appBar: AppBar(title: const Text('Ringkasan Pesanan')),
-        drawer: const AppDrawer(),
         body: const Center(child: Text('Pesanan tidak ditemukan.')),
       );
     }
@@ -28,7 +26,6 @@ class OrderSummaryScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Ringkasan Pesanan')),
-      drawer: const AppDrawer(),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
