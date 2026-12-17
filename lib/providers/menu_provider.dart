@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 
 import '../models/menu_item.dart';
+import '../models/stall.dart';
 import '../repositories/menu_repository.dart';
 import '../services/remote_api_service.dart';
 
@@ -21,7 +22,9 @@ class MenuProvider extends ChangeNotifier {
   bool _isLoading = false;
   String _searchQuery = '';
   String _selectedCategory = 'Semua';
+  String _selectedStall = 'Semua';
   List<MenuItem> _allMenus = [];
+  List<Stall> _stalls = [];
 
   MenuStatus get status => _status;
   String? get errorMessage => _errorMessage;
@@ -29,7 +32,14 @@ class MenuProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String get searchQuery => _searchQuery;
   String get selectedCategory => _selectedCategory;
+  String get selectedStall => _selectedStall;
   List<MenuItem> get allMenus => List.unmodifiable(_allMenus);
+  List<Stall> get stalls => List.unmodifiable(_stalls);
+
+  /// Nama lapak untuk id tertentu (kosong bila tidak ditemukan).
+  String stallName(String id) =>
+      _stalls.where((stall) => stall.id == id).map((stall) => stall.name).firstOrNull ??
+      '';
 
   /// Daftar menu setelah filter kategori dan pencarian nama.
   List<MenuItem> get menus {
@@ -39,7 +49,9 @@ class MenuProvider extends ChangeNotifier {
           _selectedCategory == 'Semua' || menu.category == _selectedCategory;
       final searchMatch =
           query.isEmpty || menu.name.toLowerCase().contains(query);
-      return categoryMatch && searchMatch;
+      final stallMatch =
+          _selectedStall == 'Semua' || menu.stallId == _selectedStall;
+      return categoryMatch && searchMatch && stallMatch;
     }).toList();
   }
 
@@ -51,12 +63,14 @@ class MenuProvider extends ChangeNotifier {
 
     try {
       // Tampilkan cache lebih dulu agar UI tidak kosong saat loading.
+      _stalls = await _repository.getStalls();
       _allMenus = await _repository.getCachedMenus();
       _status = _allMenus.isEmpty ? MenuStatus.loading : MenuStatus.ready;
       notifyListeners();
 
       final online = await _repository.syncMenus();
       _isOffline = !online;
+      _stalls = await _repository.getStalls();
       _allMenus = await _repository.getCachedMenus();
       _status = _allMenus.isEmpty ? MenuStatus.empty : MenuStatus.ready;
     } on ApiException catch (error, stack) {
@@ -86,6 +100,20 @@ class MenuProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setStall(String stallId) {
+    _selectedStall = stallId;
+    notifyListeners();
+  }
+
+  Future<bool> addStall(Stall stall) =>
+      _mutate(() => _repository.createStall(stall));
+
+  Future<bool> editStall(Stall stall) =>
+      _mutate(() => _repository.updateStall(stall));
+
+  Future<bool> removeStall(String id) =>
+      _mutate(() => _repository.deleteStall(id));
+
   Future<bool> addMenu(MenuItem menu) =>
       _mutate(() => _repository.createMenu(menu));
 
@@ -100,6 +128,7 @@ class MenuProvider extends ChangeNotifier {
     try {
       await action();
       _isOffline = !(await _repository.syncMenus());
+      _stalls = await _repository.getStalls();
       _allMenus = await _repository.getCachedMenus();
       _status = _allMenus.isEmpty ? MenuStatus.empty : MenuStatus.ready;
       notifyListeners();

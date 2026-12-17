@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kantinku/models/menu_item.dart';
 import 'package:kantinku/providers/menu_provider.dart';
+import 'package:kantinku/models/stall.dart';
 
 import 'helpers/fake_repository.dart';
 
@@ -8,11 +9,13 @@ MenuItem sample(
   String id, {
   String name = 'Menu',
   String category = 'Makanan',
+  String stallId = '',
 }) =>
     MenuItem(
       id: id,
       name: name,
       category: category,
+      stallId: stallId,
       price: 15000,
       updatedAt: DateTime.utc(2026, 12, 14),
     );
@@ -66,6 +69,30 @@ void main() {
       expect(provider.isOffline, isTrue);
       expect(provider.menus, hasLength(3));
       expect(provider.status, MenuStatus.ready);
+    });
+
+    test('filter berdasarkan lapak berubah akurat', () async {
+      repository.stalls.addAll([
+        Stall(
+          id: 'S-001',
+          name: 'Lapak Bu Sari',
+          updatedAt: DateTime.utc(2026, 12, 17),
+        ),
+        Stall(
+          id: 'S-002',
+          name: 'Lapak Pak Budi',
+          updatedAt: DateTime.utc(2026, 12, 17),
+        ),
+      ]);
+      repository.menus['M-001'] =
+          sample('M-001', name: 'Nasi Goreng', stallId: 'S-001');
+      repository.menus['M-002'] =
+          sample('M-002', name: 'Es Teh', stallId: 'S-002');
+
+      await provider.load();
+      provider.setStall('S-002');
+
+      expect(provider.menus.map((e) => e.id), ['M-002']);
     });
 
     test('error database ditampilkan sebagai error, bukan offline', () async {
