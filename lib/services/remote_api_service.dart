@@ -41,7 +41,7 @@ class RemoteApiService {
         _candidates = baseUrl != null
             ? <String>[baseUrl]
             : const <String>[
-                'http://192.168.1.6:3001',
+                'http://127.0.0.1:3001',
                 'http://localhost:3001',
                 'http://10.0.2.2:3001',
               ];

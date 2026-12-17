@@ -85,10 +85,11 @@ class MenuProvider extends ChangeNotifier {
     }
   }
 
-  /// Tidak memakai force: sync yang masih berjalan tidak ditumpuk.
-  Future<void> refresh() => load();
+  /// Sync selalu memaksa percobaan baru agar tombol Sync bekerja walau
+  /// load sebelumnya sedang berjalan (write SQLite sudah diserialisasi).
+  Future<void> refresh() => load(force: true);
 
-  Future<void> retry() => load();
+  Future<void> retry() => load(force: true);
 
   void setSearch(String query) {
     _searchQuery = query;

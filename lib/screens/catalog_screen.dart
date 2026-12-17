@@ -38,6 +38,7 @@ class CatalogScreen extends StatelessWidget {
             StatusBanner(
               isOffline: menuProvider.isOffline,
               isSyncing: menuProvider.isLoading,
+              errorMessage: menuProvider.errorMessage,
               onSync: () => menuProvider.refresh(),
             ),
             Padding(
