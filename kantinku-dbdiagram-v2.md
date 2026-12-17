@@ -1,4 +1,4 @@
-# Skema DBML (`dbdiagram.io`) — **KantinKu** (v2 — REST API + SQLite)
+# Skema DBML (`dbdiagram.io`) — **KantinKu** (v3 — REST API + SQLite + Lapak)
 
 Salin kode DBML di bawah ini dan tempel (*paste*) langsung ke **[dbdiagram.io](https://dbdiagram.io)** untuk menghasilkan diagram ERD interaktif yang bisa diekspor ke PNG/PDF untuk Bab 3 Laporan UAS.
 
@@ -8,10 +8,22 @@ Project KantinKu {
   Note: 'Skema database lokal SQLite (cache offline) yang dipetakan 1:1 dengan JSON REST API pada aplikasi KantinKu.'
 }
 
+Table stalls {
+  id text [pk, note: 'ID unik lapak dari REST API atau ID sementara lokal']
+  name text [not null, note: 'Nama lapak, misal Lapak Bu Sari']
+  owner_name text [note: 'Nama pengelola lapak (opsional)']
+  location text [note: 'Lokasi lapak di kantin (opsional)']
+  is_available integer [not null, default: 1, note: '1 = Buka, 0 = Tutup']
+  is_synced integer [not null, default: 0, note: '1 = Tersinkron ke REST API']
+  pending_delete integer [not null, default: 0, note: 'Tombstone hapus offline (metadata lokal)']
+  updated_at text [not null, note: 'Timestamp ISO-8601 pembaruan terakhir']
+}
+
 Table menus {
   id text [pk, note: 'ID unik menu dari REST API atau ID sementara lokal']
   name text [not null, note: 'Nama makanan/minuman']
   category text [not null, note: 'Makanan, Minuman, atau Snack']
+  stall_id text [not null, ref: > stalls.id, note: 'Foreign Key ke tabel stalls (ON DELETE RESTRICT)']
   price integer [not null, note: 'Harga satuan dalam Rupiah']
   description text [note: 'Deskripsi singkat menu']
   image_url text [note: 'Path aset lokal (assets/images/...) atau URL gambar']

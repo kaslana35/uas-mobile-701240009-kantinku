@@ -5,6 +5,7 @@ class MenuItem {
   final String id;
   final String name;
   final String category; // 'Makanan' | 'Minuman' | 'Snack'
+  final String stallId; // id lapak pemilik menu
   final int price;
   final String? description;
   final String? imageUrl;
@@ -20,6 +21,7 @@ class MenuItem {
     required this.id,
     required this.name,
     required this.category,
+    this.stallId = '',
     required this.price,
     this.description,
     this.imageUrl,
@@ -37,6 +39,7 @@ class MenuItem {
       id: ModelCodec.string(map['id'], 'id'),
       name: ModelCodec.string(map['name'], 'name'),
       category: ModelCodec.string(map['category'], 'category'),
+      stallId: ModelCodec.nullableString(map['stall_id']) ?? '',
       price: ModelCodec.integer(map['price'], 'price'),
       description: ModelCodec.nullableString(map['description']),
       imageUrl: ModelCodec.nullableString(map['image_url']),
@@ -54,6 +57,7 @@ class MenuItem {
         'id': id,
         'name': name,
         'category': category,
+        'stall_id': stallId,
         'price': price,
         'description': description,
         'image_url': imageUrl,
@@ -71,6 +75,7 @@ class MenuItem {
       id: ModelCodec.string(json['id'], 'id'),
       name: ModelCodec.string(json['name'], 'name'),
       category: ModelCodec.string(json['category'], 'category'),
+      stallId: ModelCodec.nullableString(json['stallId'] ?? json['stall_id']) ?? '',
       price: ModelCodec.integer(json['price'], 'price'),
       description: ModelCodec.nullableString(json['description']),
       imageUrl: ModelCodec.nullableString(json['imageUrl'] ?? json['image_url']),
@@ -101,6 +106,7 @@ class MenuItem {
         'id': id,
         'name': name,
         'category': category,
+        'stallId': stallId,
         'price': price,
         'description': description,
         'imageUrl': imageUrl,
@@ -118,6 +124,7 @@ class MenuItem {
     String? id,
     String? name,
     String? category,
+    String? stallId,
     int? price,
     String? description,
     String? imageUrl,
@@ -133,6 +140,7 @@ class MenuItem {
       id: id ?? this.id,
       name: name ?? this.name,
       category: category ?? this.category,
+      stallId: stallId ?? this.stallId,
       price: price ?? this.price,
       description: description ?? this.description,
       imageUrl: imageUrl ?? this.imageUrl,
