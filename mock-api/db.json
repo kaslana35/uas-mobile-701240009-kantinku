@@ -98,7 +98,7 @@
       "name": "Pisang Goreng",
       "category": "Snack",
       "stallId": "S-003",
-      "price": 8000,
+      "price": 9000,
       "description": "Pisang goreng krispi, camilan penutup yang pas.",
       "imageUrl": "assets/images/pisang_goreng.png",
       "rating": 4.4,
@@ -106,8 +106,56 @@
       "reviewPreview1": "Krispi dan tidak terlalu manis.",
       "reviewPreview2": "Enak disajikan hangat.",
       "isAvailable": 0,
+      "isSynced": 0,
+      "updatedAt": "2026-12-20T15:22:36.764005"
+    },
+    {
+      "id": "M-006",
+      "name": "Bakso",
+      "category": "Makanan",
+      "stallId": "S-001",
+      "price": 12000,
+      "description": "Bakso sapi kenyal dengan mie, kuah kaldu hangat, dan sambal.",
+      "imageUrl": "assets/images/bakso.png",
+      "rating": 4.6,
+      "reviewCount": 15,
+      "reviewPreview1": "Kuahnya gurih, baksonya kenyal.",
+      "reviewPreview2": "Porsi pas untuk makan siang.",
+      "isAvailable": 1,
       "isSynced": 1,
-      "updatedAt": "2026-12-12T08:00:00Z"
+      "updatedAt": "2026-12-20T08:00:00Z"
+    },
+    {
+      "id": "M-007",
+      "name": "Soto Ayam",
+      "category": "Makanan",
+      "stallId": "S-002",
+      "price": 14000,
+      "description": "Soto ayam kuah kuning dengan mie, telur, dan sambal bawang.",
+      "imageUrl": "assets/images/soto_ayam.png",
+      "rating": 4.7,
+      "reviewCount": 20,
+      "reviewPreview1": "Kuahnya berbumbu, aromanya harum.",
+      "reviewPreview2": "Enak disajikan hangat.",
+      "isAvailable": 1,
+      "isSynced": 1,
+      "updatedAt": "2026-12-20T08:00:00Z"
+    },
+    {
+      "id": "M-008",
+      "name": "Es Teh Dingin",
+      "category": "Minuman",
+      "stallId": "S-003",
+      "price": 4000,
+      "description": "Teh dingin dengan es batu, penyegar setelah makan.",
+      "imageUrl": "assets/images/es_teh_dingin.png",
+      "rating": 4.3,
+      "reviewCount": 7,
+      "reviewPreview1": "Segar dan tidak terlalu manis.",
+      "reviewPreview2": "Harganya murah.",
+      "isAvailable": 1,
+      "isSynced": 1,
+      "updatedAt": "2026-12-20T08:00:00Z"
     }
   ],
   "orders": [
@@ -173,6 +221,40 @@
           },
           "quantity": 1,
           "subtotal": 5000,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "zxJYCKLQ8Qc",
+      "clientOrderId": "c1d92219-285a-4511-ba4a-9b9ae841d9d1",
+      "customerName": "bayu",
+      "totalItems": 1,
+      "totalPrice": 15000,
+      "paymentMethod": "tunai",
+      "paymentStatus": "Menunggu Pembayaran di Kantin",
+      "isSynced": 0,
+      "createdAt": "2026-12-20T15:03:31.983885",
+      "items": [
+        {
+          "menu": {
+            "id": "M-001",
+            "name": "Nasi Goreng Spesial",
+            "category": "Makanan",
+            "stallId": "S-001",
+            "price": 15000,
+            "description": "Nasi goreng khas Indonesia dengan telur mata sapi, sate ayam, kerupuk, dan acar. Favorit di kampus!",
+            "imageUrl": "assets/images/nasi_goreng.png",
+            "rating": 4.8,
+            "reviewCount": 24,
+            "reviewPreview1": "Porsinya besar dan rasanya enak.",
+            "reviewPreview2": "Pedasnya pas, recommended!",
+            "isAvailable": 1,
+            "isSynced": 1,
+            "updatedAt": "2026-12-12T08:00:00.000Z"
+          },
+          "quantity": 1,
+          "subtotal": 15000,
           "note": ""
         }
       ]

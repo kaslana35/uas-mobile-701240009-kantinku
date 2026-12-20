@@ -25,6 +25,9 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
     'assets/images/mie_goreng_jawa.png': 'Mie Goreng Jawa',
     'assets/images/ayam_geprek_nasi.png': 'Ayam Geprek + Nasi',
     'assets/images/pisang_goreng.png': 'Pisang Goreng',
+    'assets/images/bakso.png': 'Bakso',
+    'assets/images/soto_ayam.png': 'Soto Ayam',
+    'assets/images/es_teh_dingin.png': 'Es Teh Dingin',
   };
 
   @override
