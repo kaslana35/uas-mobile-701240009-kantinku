@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kantinku/models/stall.dart';
 import 'package:kantinku/providers/stall_provider.dart';
+import 'package:kantinku/services/remote_api_service.dart';
 
 import 'helpers/fake_repository.dart';
 
@@ -32,14 +33,14 @@ void main() {
       expect(provider.isOffline, isFalse);
     });
 
-    test('offline tetap menampilkan cache lapak', () async {
-      repository.stalls.add(sample('S-001', 'Lapak Bu Sari'));
-      repository.offline = true;
+    test('gagal jaringan menandai isOffline', () async {
+      repository.fetchError = const ApiException('offline');
 
       await provider.load();
 
       expect(provider.isOffline, isTrue);
-      expect(provider.stalls, hasLength(1));
+      expect(provider.stalls, isEmpty);
+      expect(provider.errorMessage, contains('offline'));
     });
 
     test('CRUD lapak memperbarui daftar', () async {

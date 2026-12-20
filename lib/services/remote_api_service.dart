@@ -205,6 +205,20 @@ class RemoteApiService {
     );
   }
 
+  Future<List<OrderSummary>> fetchOrders() async {
+    final response = await _send((base) => _client.get(_uri(base, '/orders')));
+    final decoded = _decode(response.body);
+    if (decoded is! List) {
+      throw const ApiException('Format GET /orders harus berupa array');
+    }
+    return decoded.map((entry) {
+      if (entry is! Map) {
+        throw const ApiException('Setiap pesanan harus berupa objek JSON');
+      }
+      return OrderSummary.fromJson(Map<String, dynamic>.from(entry));
+    }).toList();
+  }
+
   /// Idempoten: kalau `clientOrderId` sudah pernah terkirim, tidak POST lagi.
   Future<void> sendOrder(OrderSummary order) async {
     final body = jsonEncode(order.toJson());

@@ -53,12 +53,7 @@ class MenuProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _allMenus = await _repository.getCachedMenus();
-      _status = _allMenus.isEmpty ? MenuStatus.loading : MenuStatus.ready;
-      notifyListeners();
-
-      final online = await _repository.syncMenus();
-      _isOffline = !online;
+      _isOffline = false;
       _allMenus = await _repository.getCachedMenus();
       _status = _allMenus.isEmpty ? MenuStatus.empty : MenuStatus.ready;
     } on ApiException catch (error, stack) {
@@ -106,8 +101,8 @@ class MenuProvider extends ChangeNotifier {
   Future<bool> _mutate(Future<void> Function() action) async {
     _errorMessage = null;
     try {
+      _isOffline = false;
       await action();
-      _isOffline = !(await _repository.syncMenus());
       _allMenus = await _repository.getCachedMenus();
       _status = _allMenus.isEmpty ? MenuStatus.empty : MenuStatus.ready;
       notifyListeners();
@@ -133,6 +128,7 @@ class MenuProvider extends ChangeNotifier {
       level: 900,
     );
     _errorMessage = message;
+    if (error is ApiException) _isOffline = true;
     _status = MenuStatus.error;
   }
 }

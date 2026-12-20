@@ -29,11 +29,7 @@ class StallProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _stalls = await _repository.getStalls();
-      notifyListeners();
-
-      final online = await _repository.syncStalls();
-      _isOffline = !online;
+      _isOffline = false;
       _stalls = await _repository.getStalls();
     } on ApiException catch (error, stack) {
       _remember('Gagal sinkronisasi lapak: ${error.message}', error, stack);
@@ -62,8 +58,8 @@ class StallProvider extends ChangeNotifier {
   Future<bool> _mutate(Future<void> Function() action) async {
     _errorMessage = null;
     try {
+      _isOffline = false;
       await action();
-      _isOffline = !(await _repository.syncStalls());
       _stalls = await _repository.getStalls();
       notifyListeners();
       return true;
@@ -88,5 +84,6 @@ class StallProvider extends ChangeNotifier {
       level: 900,
     );
     _errorMessage = message;
+    if (error is ApiException) _isOffline = true;
   }
 }

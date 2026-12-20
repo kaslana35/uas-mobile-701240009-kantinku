@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kantinku/models/menu_item.dart';
 import 'package:kantinku/providers/menu_provider.dart';
+import 'package:kantinku/services/remote_api_service.dart';
 import 'package:kantinku/models/stall.dart';
 
 import 'helpers/fake_repository.dart';
@@ -61,14 +62,14 @@ void main() {
       expect(provider.menus.map((e) => e.id), ['M-002']);
     });
 
-    test('offline tetap menampilkan cache dan menandai isOffline', () async {
-      repository.offline = true;
+    test('gagal jaringan menandai isOffline dan status error', () async {
+      repository.fetchError = const ApiException('offline');
 
       await provider.load();
 
       expect(provider.isOffline, isTrue);
-      expect(provider.menus, hasLength(3));
-      expect(provider.status, MenuStatus.ready);
+      expect(provider.menus, isEmpty);
+      expect(provider.status, MenuStatus.error);
     });
 
     test('filter berdasarkan lapak berubah akurat', () async {
@@ -95,19 +96,19 @@ void main() {
       expect(provider.menus.map((e) => e.id), ['M-002']);
     });
 
-    test('error database ditampilkan sebagai error, bukan offline', () async {
-      repository.syncError = Exception('database error');
+    test('error non-jaringan ditampilkan sebagai error, bukan offline',
+        () async {
+      repository.fetchError = Exception('server error');
 
       await provider.load();
 
       expect(provider.status, MenuStatus.error);
-      expect(provider.errorMessage, contains('database error'));
+      expect(provider.errorMessage, contains('server error'));
       expect(provider.isOffline, isFalse);
     });
 
-    test('cache kosong + offline menghasilkan status empty', () async {
+    test('data kosong dari REST menghasilkan status empty', () async {
       repository.menus.clear();
-      repository.offline = true;
 
       await provider.load();
 

@@ -2,8 +2,7 @@ import 'package:kantinku/models/menu_item.dart';
 import 'package:kantinku/models/order_summary.dart';
 import 'package:kantinku/models/stall.dart';
 import 'package:kantinku/repositories/menu_repository.dart';
-import 'package:kantinku/services/local_db_service.dart';
-import 'package:kantinku/services/remote_api_service.dart';
+import 'fake_remote_api.dart';
 
 /// Repository in-memory untuk test provider — tidak menyentuh SQLite/HTTP.
 class FakeMenuRepository extends MenuRepository {
@@ -12,15 +11,18 @@ class FakeMenuRepository extends MenuRepository {
   final List<Stall> stalls = [];
   bool offline = false;
   Object? syncError;
+  Object? fetchError;
   int createCalls = 0;
   int updateCalls = 0;
   int deleteCalls = 0;
 
-  FakeMenuRepository()
-      : super(local: LocalDbService(), remote: RemoteApiService());
+  FakeMenuRepository() : super(remote: FakeRemoteApiService());
 
   @override
-  Future<List<MenuItem>> getCachedMenus() async => menus.values.toList();
+  Future<List<MenuItem>> getCachedMenus() async {
+    if (fetchError != null) throw fetchError!;
+    return menus.values.toList();
+  }
 
   @override
   Future<List<MenuItem>> loadMenus() async => getCachedMenus();
@@ -55,7 +57,10 @@ class FakeMenuRepository extends MenuRepository {
   }
 
   @override
-  Future<List<Stall>> getStalls() async => stalls;
+  Future<List<Stall>> getStalls() async {
+    if (fetchError != null) throw fetchError!;
+    return stalls;
+  }
 
   @override
   Future<bool> syncStalls() async {

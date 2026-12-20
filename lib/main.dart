@@ -7,22 +7,13 @@ import 'package:kantinku/screens/manage_menu_screen.dart';
 import 'package:kantinku/screens/menu_detail_screen.dart';
 import 'package:kantinku/screens/order_summary_screen.dart';
 import 'package:kantinku/screens/manage_stall_screen.dart';
-import 'package:kantinku/services/local_db_service.dart';
 import 'package:kantinku/services/remote_api_service.dart';
 import 'package:kantinku/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  final local = LocalDbService();
-  await local.init(); // tabel SQLite terbentuk sebelum UI dipakai
-
-  final repository = MenuRepository(
-    local: local,
-    remote: RemoteApiService(),
-  );
+void main() {
+  final repository = MenuRepository(remote: RemoteApiService());
   runApp(KantinKuApp(repository: repository));
 }
 
