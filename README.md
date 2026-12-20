@@ -138,6 +138,20 @@ docs/                    kontrak & artefak perencanaan
 screenshots/             bukti 5 layar utama (Hari 5)
 ```
 
+## Screenshot
+
+| Katalog (online) | Katalog (filter lapak) | Keranjang |
+|---|---|---|
+| ![Katalog](screenshots/01_katalog_online.png) | ![Filter lapak](screenshots/05_katalog_lapak.png) | ![Keranjang](screenshots/03_keranjang.png) |
+
+| Mode offline | Katalog tersinkron |
+|---|---|
+| ![Offline](screenshots/04_mode_offline.png) | ![Sinkron](screenshots/02_katalog_tersinkron.png) |
+
+## Laporan
+
+Laporan PDF: [`Laporan_UAS_701240009_KantinKu.pdf`](Laporan_UAS_701240009_KantinKu.pdf) — 16 halaman, A4, Times New Roman 12 pt, spasi 1,5.
+
 ## Catatan
 
 - Dua peran: **Mode Pembeli (Mahasiswa)** dan **Mode Pengelola (Admin)**, tanpa login. Navigasi utama memakai bottom nav (Menu, Keranjang, Riwayat, Profil); mode pengelola diakses dari halaman Profil (**Kelola Menu** & **Kelola Lapak**).
