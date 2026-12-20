@@ -70,6 +70,7 @@ class CartItem {
 ```dart
 class OrderSummary {
   final String id;                    // ORD-yyyyMMdd-xxx
+  final String clientOrderId;         // UUID unik dari perangkat (anti-duplikat retry)
   final String customerName;
   final int totalItems;
   final int totalPrice;
@@ -169,6 +170,22 @@ class MenuRepository {
 
 ## Layer 3 — Providers
 
+### `lib/providers/stall_provider.dart`
+```dart
+class StallProvider extends ChangeNotifier {
+  List<Stall> get stalls;
+  bool isOffline;
+  String? errorMessage;
+
+  Future<void> load({bool force = false});
+  Future<void> refresh();
+  Future<void> retry();
+  Future<bool> addStall(Stall stall);
+  Future<bool> editStall(Stall stall);
+  Future<bool> removeStall(String id);
+}
+```
+
 ### `lib/providers/menu_provider.dart`
 ```dart
 enum MenuStatus { initial, loading, ready, empty, error }
@@ -181,8 +198,9 @@ class MenuProvider extends ChangeNotifier {
   bool isOffline;
   String searchQuery;
   String selectedCategory;             // 'Semua' | 'Makanan' | 'Minuman' | 'Snack'
+  String selectedStallId;              // 'Semua' | id lapak
 
-  List<MenuItem> get menus;             // sudah difilter
+  List<MenuItem> get menus;             // sudah difilter kategori + pencarian + lapak
   List<MenuItem> get allMenus;
 
   Future<void> load();
@@ -190,6 +208,7 @@ class MenuProvider extends ChangeNotifier {
   Future<void> retry();
   void setSearch(String query);
   void setCategory(String category);
+  void setStall(String stallId);
   Future<bool> addMenu(MenuItem menu);
   Future<bool> editMenu(MenuItem menu);
   Future<bool> removeMenu(String id);
@@ -264,7 +283,7 @@ Timeout: 8 detik. Sukses = HTTP 200/201 → `isSynced = 1`; gagal → `isSynced 
 
 > `pending_delete` adalah tombstone cache lokal untuk hapus offline; tidak dikirim ke REST API. `deleteMenu`gagal karena FK `RESTRICT` juga ditandai tombstone agar baris tetap tersembunyi.
 
-`orders(id TEXT PK, customer_name, total_items, total_price, payment_method, payment_status, is_synced INTEGER DEFAULT 0, created_at TEXT)`
+`orders(id TEXT PK, client_order_id TEXT, customer_name, total_items, total_price, payment_method, payment_status, is_synced INTEGER DEFAULT 0, created_at TEXT)`
 
 `order_items(id INTEGER PK AUTOINCREMENT, order_id TEXT FK CASCADE, menu_id TEXT FK RESTRICT, menu_name, unit_price, quantity, subtotal, note TEXT)`
 

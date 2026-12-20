@@ -10,7 +10,7 @@ Aplikasi katalog menu kantin berbasis **Flutter 3.x / Dart 3.x (Material 3)** de
 |---|---|---|
 | 0 — Setup proyek, API mock, tema, aset | 12 Des 2026 | ✅ Selesai |
 | 1 — Model & `PriceCalculator` + unit test | 13 Des 2026 | ✅ Selesai |
-| 2 — SQLite, REST API, repository hybrid, `MenuProvider` & `CartProvider` | 14 Des 2026 | ✅ Selesai |
+| 2 — SQLite, REST API, repository hybrid, `StallProvider`, `MenuProvider` & `CartProvider` | 14–20 Des 2026 | ✅ Selesai |
 | 3 — 5 layar + bottom nav + CRUD menu & lapak | 15–17 Des 2026 | ✅ Selesai |
 | 4 — Uji, APK release, README, laporan | 16 Des 2026 | ⏳ |
 
@@ -122,7 +122,7 @@ lib/
   utils/                 PriceCalculator (Dart murni)
   services/              LocalDbService, RemoteApiService
   repositories/          MenuRepository (hybrid fallback)
-  providers/             MenuProvider, CartProvider
+  providers/             StallProvider, MenuProvider, CartProvider
   widgets/               AppBottomNav dan komponen reusable
   screens/               6 halaman
 mock-api/                json-server + db.json

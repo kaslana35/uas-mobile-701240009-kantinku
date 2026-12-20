@@ -39,6 +39,7 @@ Table menus {
 
 Table orders {
   id text [pk, note: 'ID unik pesanan, misal ORD-20261212-001']
+  client_order_id text [note: 'UUID unik dari perangkat untuk mencegah duplikat saat retry']
   customer_name text [note: 'Nama pemesan (opsional)']
   total_items integer [not null, note: 'Total kuantitas seluruh item']
   total_price integer [not null, note: 'Total bayar dalam Rupiah']
