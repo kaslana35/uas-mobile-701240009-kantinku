@@ -40,6 +40,7 @@ cd mock-api
 npm install
 npm start
 # API berjalan di http://localhost:3001
+# Otomatis memasang adb reverse tcp:3001 tcp:3001 bila HP tersambung USB
 ```
 
 Seed data ada di `mock-api/db.json` (5 menu: 3 Makanan, 1 Minuman, 1 Snack).
