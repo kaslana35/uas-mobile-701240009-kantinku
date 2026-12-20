@@ -24,6 +24,28 @@ class LocalDbService {
   Future<T> _write<T>(Future<T> Function() action) =>
       _writeLock.synchronized(action);
 
+  /// Update kalau already ada, insert kalau belum.
+  /// Tidak memakai REPLACE karena itu menghapus baris dan memicu FK RESTRICT.
+  Future<void> _upsertRow(
+    String table,
+    String id,
+    Map<String, Object?> row,
+  ) async {
+    final db = await database;
+    final existing = await db.query(
+      table,
+      columns: ['id'],
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (existing.isEmpty) {
+      await db.insert(table, row);
+    } else {
+      await db.update(table, row, where: 'id = ?', whereArgs: [id]);
+    }
+  }
+
   Future<Database> get database async {
     final existing = _opened ?? _injected;
     if (existing != null) return existing;
@@ -138,18 +160,13 @@ class LocalDbService {
   Future<void> upsertMenus(List<MenuItem> menus) async {
     if (menus.isEmpty) return;
     await _write(() async {
-      final db = await database;
-      // Insert per-baris (auto-commit) agar tidak membuka transaksi eksplisit
-      // yang bisa bertumpuk dengan transaksi pesanan.
+      // Update/insert per-baris; hindari REPLACE yang menghapus parent dan
+      // melanggar FK RESTRICT dari order_items.
       for (final menu in menus) {
         final row = menu.toMap()
           ..['is_synced'] = 1
           ..['pending_delete'] = 0;
-        await db.insert(
-          'menus',
-          row,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        await _upsertRow('menus', menu.id, row);
       }
     });
   }
@@ -160,11 +177,7 @@ class LocalDbService {
       final row = menu.toMap()
         ..['is_synced'] = 0
         ..['pending_delete'] = 0;
-      await db.insert(
-        'menus',
-        row,
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await db.insert('menus', row);
     });
   }
 
@@ -305,13 +318,11 @@ class LocalDbService {
   Future<void> upsertStalls(List<Stall> stalls) async {
     if (stalls.isEmpty) return;
     await _write(() async {
-      final db = await database;
       for (final stall in stalls) {
         final row = stall.toMap()
           ..['is_synced'] = 1
           ..['pending_delete'] = 0;
-        await db.insert('stalls', row,
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        await _upsertRow('stalls', stall.id, row);
       }
     });
   }
@@ -322,8 +333,7 @@ class LocalDbService {
       final row = stall.toMap()
         ..['is_synced'] = 0
         ..['pending_delete'] = 0;
-      await db.insert('stalls', row,
-          conflictAlgorithm: ConflictAlgorithm.replace);
+      await db.insert('stalls', row);
     });
   }
 
