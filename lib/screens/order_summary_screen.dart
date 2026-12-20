@@ -67,6 +67,7 @@ class OrderSummaryScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _row('Lokasi', 'Kantin Utama'),
+                    if (order.tableId.isNotEmpty) _row('Meja', order.tableId),
                     _row('Waktu', time),
                     if (order.customerName.isNotEmpty)
                       _row('Pemesan', order.customerName),

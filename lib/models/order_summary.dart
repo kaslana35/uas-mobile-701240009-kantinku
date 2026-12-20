@@ -10,6 +10,7 @@ class OrderSummary {
 
   final String id;
   final String clientOrderId; // UUID unik dari perangkat, anti-duplikat retry
+  final String tableId; // meja yang dipilih saat checkout (opsional)
   final String customerName;
   final int totalItems;
   final int totalPrice;
@@ -22,6 +23,7 @@ class OrderSummary {
   const OrderSummary({
     required this.id,
     this.clientOrderId = '',
+    this.tableId = '',
     this.customerName = '',
     required this.totalItems,
     required this.totalPrice,
@@ -44,6 +46,7 @@ class OrderSummary {
       id: ModelCodec.string(orderMap['id'], 'id'),
       clientOrderId:
           ModelCodec.nullableString(orderMap['client_order_id']) ?? '',
+      tableId: ModelCodec.nullableString(orderMap['table_id']) ?? '',
       customerName: ModelCodec.nullableString(orderMap['customer_name']) ?? '',
       totalItems: ModelCodec.integer(orderMap['total_items'], 'total_items'),
       totalPrice: ModelCodec.integer(orderMap['total_price'], 'total_price'),
@@ -60,6 +63,7 @@ class OrderSummary {
   Map<String, Object?> toMap() => {
         'id': id,
         'client_order_id': clientOrderId,
+        'table_id': tableId,
         'customer_name': customerName,
         'total_items': totalItems,
         'total_price': totalPrice,
@@ -100,6 +104,8 @@ class OrderSummary {
             json['clientOrderId'] ?? json['client_order_id'],
           ) ??
           '',
+      tableId:
+          ModelCodec.nullableString(json['tableId'] ?? json['table_id']) ?? '',
       customerName:
           ModelCodec.nullableString(json['customerName'] ?? json['customer_name']) ?? '',
       totalItems: ModelCodec.integer(json['totalItems'] ?? json['total_items'], 'totalItems'),
@@ -127,6 +133,7 @@ class OrderSummary {
   Map<String, dynamic> toJson() => {
         'id': id,
         'clientOrderId': clientOrderId,
+        'tableId': tableId,
         'customerName': customerName,
         'totalItems': totalItems,
         'totalPrice': totalPrice,

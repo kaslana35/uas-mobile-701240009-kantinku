@@ -59,6 +59,7 @@ void main() {
       await cart.addItem(menu('M-001'));
       cart.setPaymentMethod(OrderSummary.paymentQris);
       cart.setCustomerName('Budi');
+      cart.setTable('T-03');
 
       final order = await cart.placeOrder();
 
@@ -67,6 +68,7 @@ void main() {
       expect(order.customerName, 'Budi');
       expect(order.id, startsWith('ORD-'));
       expect(order.clientOrderId, isNotEmpty);
+      expect(order.tableId, 'T-03');
       expect(repository.orders, hasLength(1));
       expect(cart.isEmpty, isTrue);
     });

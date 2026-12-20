@@ -98,16 +98,16 @@
       "name": "Pisang Goreng",
       "category": "Snack",
       "stallId": "S-003",
-      "price": 9000,
+      "price": 10000,
       "description": "Pisang goreng krispi, camilan penutup yang pas.",
       "imageUrl": "assets/images/pisang_goreng.png",
       "rating": 4.4,
       "reviewCount": 9,
       "reviewPreview1": "Krispi dan tidak terlalu manis.",
       "reviewPreview2": "Enak disajikan hangat.",
-      "isAvailable": 0,
+      "isAvailable": 1,
       "isSynced": 0,
-      "updatedAt": "2026-12-20T15:22:36.764005"
+      "updatedAt": "2026-12-20T16:30:00.831602"
     },
     {
       "id": "M-006",
@@ -258,7 +258,79 @@
           "note": ""
         }
       ]
+    },
+    {
+      "id": "lJsYHjBYnKc",
+      "clientOrderId": "c6d1923e-90e9-41c2-99b2-32dba7170215",
+      "customerName": "bayu",
+      "totalItems": 1,
+      "totalPrice": 15000,
+      "paymentMethod": "qris",
+      "paymentStatus": "Lunas (QRIS)",
+      "isSynced": 0,
+      "createdAt": "2026-12-20T16:30:17.925310",
+      "items": [
+        {
+          "menu": {
+            "id": "M-001",
+            "name": "Nasi Goreng Spesial",
+            "category": "Makanan",
+            "stallId": "S-001",
+            "price": 15000,
+            "description": "Nasi goreng khas Indonesia dengan telur mata sapi, sate ayam, kerupuk, dan acar. Favorit di kampus!",
+            "imageUrl": "assets/images/nasi_goreng.png",
+            "rating": 4.8,
+            "reviewCount": 24,
+            "reviewPreview1": "Porsinya besar dan rasanya enak.",
+            "reviewPreview2": "Pedasnya pas, recommended!",
+            "isAvailable": 1,
+            "isSynced": 1,
+            "updatedAt": "2026-12-12T08:00:00.000Z"
+          },
+          "quantity": 1,
+          "subtotal": 15000,
+          "note": ""
+        }
+      ]
     }
   ],
-  "$schema": "./node_modules/json-server/schema.json"
+  "$schema": "./node_modules/json-server/schema.json",
+  "tables": [
+    {
+      "id": "T-01",
+      "number": "Meja 1",
+      "capacity": 2,
+      "isOccupied": true
+    },
+    {
+      "id": "T-02",
+      "number": "Meja 2",
+      "capacity": 2,
+      "isOccupied": false
+    },
+    {
+      "id": "T-03",
+      "number": "Meja 3",
+      "capacity": 4,
+      "isOccupied": false
+    },
+    {
+      "id": "T-04",
+      "number": "Meja 4",
+      "capacity": 4,
+      "isOccupied": true
+    },
+    {
+      "id": "T-05",
+      "number": "Meja 5",
+      "capacity": 6,
+      "isOccupied": false
+    },
+    {
+      "id": "T-06",
+      "number": "Meja 6",
+      "capacity": 6,
+      "isOccupied": false
+    }
+  ]
 }

@@ -18,6 +18,7 @@ class CartProvider extends ChangeNotifier {
 
   final List<CartItem> _items = [];
   String _customerName = '';
+  String _selectedTableId = '';
   String _paymentMethod = OrderSummary.paymentTunai;
   String? _errorMessage;
   bool _isSubmitting = false;
@@ -29,6 +30,7 @@ class CartProvider extends ChangeNotifier {
   int get totalItems => PriceCalculator.totalItems(_items);
   int get totalPrice => PriceCalculator.totalPrice(_items);
   String get customerName => _customerName;
+  String get selectedTableId => _selectedTableId;
   String get paymentMethod => _paymentMethod;
   String? get errorMessage => _errorMessage;
   bool get isSubmitting => _isSubmitting;
@@ -96,6 +98,12 @@ class CartProvider extends ChangeNotifier {
   void clear() {
     _items.clear();
     _customerName = '';
+    _selectedTableId = '';
+    notifyListeners();
+  }
+
+  void setTable(String tableId) {
+    _selectedTableId = tableId;
     notifyListeners();
   }
 
@@ -140,6 +148,7 @@ class CartProvider extends ChangeNotifier {
       final order = OrderSummary(
         id: 'ORD-$stamp-$suffix',
         clientOrderId: const Uuid().v4(),
+        tableId: _selectedTableId,
         customerName: _customerName,
         totalItems: totalItems,
         totalPrice: totalPrice,
@@ -153,6 +162,7 @@ class CartProvider extends ChangeNotifier {
       _lastOrder = order;
       _items.clear();
       _customerName = '';
+      _selectedTableId = '';
       return order;
     } on ApiException catch (error, stack) {
       developer.log(

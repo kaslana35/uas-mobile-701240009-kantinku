@@ -1,3 +1,4 @@
+import 'package:kantinku/models/dining_table.dart';
 import 'package:kantinku/models/menu_item.dart';
 import 'package:kantinku/models/order_summary.dart';
 import 'package:kantinku/models/stall.dart';
@@ -8,6 +9,7 @@ class FakeRemoteApiService extends RemoteApiService {
   final Map<String, MenuItem> menus = {};
   final Map<String, Stall> stalls = {};
   final List<OrderSummary> orders = [];
+  final Map<String, DiningTable> tables = {};
   bool offline = false;
 
   FakeRemoteApiService() : super(client: null, baseUrl: 'http://test.local');
@@ -78,6 +80,26 @@ class FakeRemoteApiService extends RemoteApiService {
   Future<List<OrderSummary>> fetchOrders() async {
     _check();
     return orders;
+  }
+
+  @override
+  Future<List<DiningTable>> fetchTables() async {
+    _check();
+    return tables.values.toList();
+  }
+
+  @override
+  Future<void> occupyTable(String id) async {
+    _check();
+    final table = tables[id];
+    if (table != null) {
+      tables[id] = DiningTable(
+        id: table.id,
+        number: table.number,
+        capacity: table.capacity,
+        isOccupied: true,
+      );
+    }
   }
 
   @override

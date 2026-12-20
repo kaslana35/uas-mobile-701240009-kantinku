@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 
 import 'package:http/http.dart' as http;
 
+import '../models/dining_table.dart';
 import '../models/menu_item.dart';
 import '../models/order_summary.dart';
 import '../models/stall.dart';
@@ -202,6 +203,31 @@ class RemoteApiService {
   Future<void> deleteMenu(String id) async {
     await _send(
       (base) => _client.delete(_uri(base, '/menus/${Uri.encodeComponent(id)}')),
+    );
+  }
+
+  Future<List<DiningTable>> fetchTables() async {
+    final response = await _send((base) => _client.get(_uri(base, '/tables')));
+    final decoded = _decode(response.body);
+    if (decoded is! List) {
+      throw const ApiException('Format GET /tables harus berupa array');
+    }
+    return decoded.map((entry) {
+      if (entry is! Map) {
+        throw const ApiException('Setiap meja harus berupa objek JSON');
+      }
+      return DiningTable.fromJson(Map<String, dynamic>.from(entry));
+    }).toList();
+  }
+
+  Future<void> occupyTable(String id) async {
+    final body = jsonEncode({'isOccupied': 1});
+    await _send(
+      (base) => _client.put(
+        _uri(base, '/tables/${Uri.encodeComponent(id)}'),
+        headers: _headers,
+        body: body,
+      ),
     );
   }
 

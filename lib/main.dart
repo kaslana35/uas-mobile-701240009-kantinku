@@ -1,6 +1,7 @@
 import 'package:kantinku/providers/cart_provider.dart';
 import 'package:kantinku/providers/menu_provider.dart';
 import 'package:kantinku/providers/stall_provider.dart';
+import 'package:kantinku/providers/table_provider.dart';
 import 'package:kantinku/repositories/menu_repository.dart';
 import 'package:kantinku/screens/main_shell.dart';
 import 'package:kantinku/screens/manage_menu_screen.dart';
@@ -39,6 +40,9 @@ class KantinKuApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => StallProvider(repository)..load()),
         ChangeNotifierProvider(create: (_) => MenuProvider(repository)..load()),
+        ChangeNotifierProvider(
+          create: (_) => TableProvider(RemoteApiService())..load(),
+        ),
         ChangeNotifierProvider(create: (_) => CartProvider(repository)),
       ],
       child: MaterialApp(

@@ -1,6 +1,7 @@
 import 'package:kantinku/models/cart_item.dart';
 import 'package:kantinku/models/order_summary.dart';
 import 'package:kantinku/providers/cart_provider.dart';
+import 'package:kantinku/providers/table_provider.dart';
 import 'package:kantinku/theme/app_theme.dart';
 import 'package:kantinku/utils/price_calculator.dart';
 import 'package:kantinku/widgets/empty_state.dart';
@@ -34,6 +35,7 @@ class _CartScreenState extends State<CartScreen> {
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
+    final tableProvider = context.watch<TableProvider>();
 
     return Scaffold(
       appBar: AppBar(
@@ -71,6 +73,38 @@ class _CartScreenState extends State<CartScreen> {
                       prefixIcon: Icon(Icons.person_outline),
                     ),
                   ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Pilih Meja',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: tableProvider.tables.map((table) {
+                      final selected = cart.selectedTableId == table.id;
+                      return FilterChip(
+                        label: Text(
+                          table.isOccupied
+                              ? '${table.number} (Terisi)'
+                              : table.number,
+                        ),
+                        selected: selected,
+                        onSelected: table.isOccupied
+                            ? null
+                            : (_) => cart.setTable(table.id),
+                      );
+                    }).toList(),
+                  ),
+                  if (cart.selectedTableId.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(
+                        'Pilih salah satu meja yang kosong.',
+                        style: TextStyle(fontSize: 12, color: AppTheme.danger),
+                      ),
+                    ),
                   const SizedBox(height: 20),
                   const Text(
                     'Metode Pembayaran',
@@ -121,6 +155,7 @@ class _CartScreenState extends State<CartScreen> {
                   const SizedBox(height: 16),
                   FilledButton(
                     onPressed: cart.isSubmitting ||
+                            cart.selectedTableId.isEmpty ||
                             (cart.paymentMethod == OrderSummary.paymentQris &&
                                 !_qrisConfirmed)
                         ? null
@@ -206,6 +241,7 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   Future<void> _checkout(CartProvider cart) async {
+    final tableId = cart.selectedTableId;
     final order = await cart.placeOrder();
     if (!mounted) return;
     if (order == null) {
@@ -214,6 +250,10 @@ class _CartScreenState extends State<CartScreen> {
       );
       return;
     }
+    if (tableId.isNotEmpty) {
+      await context.read<TableProvider>().occupy(tableId);
+    }
+    if (!mounted) return;
     Navigator.of(context).pushNamed('/order-summary', arguments: order);
   }
 }
