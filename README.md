@@ -57,29 +57,35 @@ Status hijau = 2xx, merah = 4xx/5xx. Ini memudahkan verifikasi bahwa aplikasi be
 
 ### Base URL & konektivitas (LAN / USB)
 
-Flutter membaca base URL dari environment variable **saat `flutter run`/build**:
+Flutter membaca base URL dari environment variable **saat `flutter run`/build**.
+
+Dukung **USB + Wi-Fi sekaligus** dengan `KANTINKU_API_BASE_URLS` (dipisah koma):
 
 ```bash
-# HP Android lewat Wi-Fi LAN (direkomendasikan — cek IP PC dengan ipconfig)
-flutter run -d nvgeir459hucmz45 \
-  --dart-define=KANTINKU_API_BASE_URL=http://192.168.1.6:3001
+flutter clean
+flutter run --release -d nvgeir459hucmz45 \
+  --dart-define=KANTINKU_API_BASE_URLS=http://127.0.0.1:3001,http://192.168.1.10:3001
+```
 
-# HP Android lewat kabel USB + adb reverse
-adb reverse tcp:3001 tcp:3001
-flutter run -d nvgeir459hucmz45 \
-  --dart-define=KANTINKU_API_BASE_URL=http://localhost:3001
+- `http://127.0.0.1:3001` → jalur USB (`npm start` otomatis memasang `adb reverse`)
+- `http://192.168.1.10:3001` → jalur Wi-Fi LAN (cek IP PC dengan `ipconfig`)
 
-# Emulator Android
+Aplikasi mencoba kandidat berurutan; yang pertama sukses dipakai. Cabut kabel → kandidat USB gagal cepat, lalu Wi-Fi dipakai.
+
+Kompatibilitas lama tetap ada:
+
+```bash
+# Satu alamat saja
 flutter run --dart-define=KANTINKU_API_BASE_URL=http://10.0.2.2:3001
 ```
 
-Tanpa `--dart-define`, aplikasi mencoba otomatis secara berurutan:
+Tanpa `--dart-define`, aplikasi mencoba otomatis:
 
 ```
-http://192.168.1.6:3001  →  http://localhost:3001  →  http://10.0.2.2:3001
+http://127.0.0.1:3001  →  http://localhost:3001  →  http://10.0.2.2:3001
 ```
 
-Timeout 3 detik per alamat; alamat yang berhasil dipakai tercatat di `RemoteApiService.activeBaseUrl`. Jadi **LAN dan USB bisa dipakai bergantian tanpa rebuild**. `--dart-define` tetap tersedia untuk memaksa satu alamat (misalnya kalau IP PC berubah).
+Timeout 3 detik per alamat; alamat yang berhasil dipakai tercatat di `RemoteApiService.activeBaseUrl`. Jadi **LAN dan USB bisa dipakai bergantian tanpa rebuild**, selama kedua alamat dimasukkan di `KANTINKU_API_BASE_URLS`. Kalau IP PC berubah karena DHCP, ubah angka IP di perintah lalu build ulang.
 
 Setelah firewall dibuka, URL LAN bekerja **baik dengan kabel USB terpasang maupun tidak**. `adb reverse` dipakai sebagai cadangan bila Wi-Fi tidak tersedia.
 

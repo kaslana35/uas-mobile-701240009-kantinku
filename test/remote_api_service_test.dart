@@ -12,6 +12,21 @@ MockClient fakeClient() => MockClient((request) async {
     });
 
 void main() {
+  group('RemoteApiService konfigurasi URL', () {
+    test('parseUrls memisah beberapa alamat', () {
+      expect(
+        RemoteApiService.parseUrls(
+          'http://127.0.0.1:3001, http://192.168.1.10:3001 ,',
+        ),
+        ['http://127.0.0.1:3001', 'http://192.168.1.10:3001'],
+      );
+    });
+
+    test('parseUrls mengabaikan string kosong', () {
+      expect(RemoteApiService.parseUrls('  ,  '), isEmpty);
+    });
+  });
+
   group('RemoteApiService fallback', () {
     test('memakai localhost saat alamat LAN gagal', () async {
       final service = RemoteApiService(client: fakeClient());

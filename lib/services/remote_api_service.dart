@@ -21,9 +21,10 @@ class ApiException implements Exception {
 
 /// Backend utama online (json-server).
 ///
-/// Secara default mencoba beberapa alamat secara berurutan:
-/// LAN PC → localhost (adb reverse) → emulator (10.0.2.2).
-/// `--dart-define=KANTINKU_API_BASE_URL=...` memaksa satu alamat saja.
+/// Kandidat base URL dicoba berurutan:
+/// 1. `KANTINKU_API_BASE_URLS` — beberapa alamat dipisah koma (USB + Wi-Fi)
+/// 2. `KANTINKU_API_BASE_URL`  — satu alamat (kompatibilitas lama)
+/// 3. Default: 127.0.0.1 → localhost → 10.0.2.2
 class RemoteApiService {
   static const Duration requestTimeout = Duration(seconds: 8);
   static const Duration fallbackTimeout = Duration(seconds: 3);
@@ -37,19 +38,32 @@ class RemoteApiService {
   RemoteApiService({http.Client? client, String? baseUrl})
       : _client = client ?? http.Client(),
         _ownsClient = client == null,
-        baseUrl = baseUrl ?? defaultBaseUrl,
-        _candidates = baseUrl != null
-            ? <String>[baseUrl]
-            : const <String>[
-                'http://127.0.0.1:3001',
-                'http://localhost:3001',
-                'http://10.0.2.2:3001',
-              ];
+        baseUrl = baseUrl ?? configuredBaseUrls.first,
+        _candidates = baseUrl != null ? <String>[baseUrl] : configuredBaseUrls;
 
-  static String get defaultBaseUrl => const String.fromEnvironment(
-        'KANTINKU_API_BASE_URL',
-        defaultValue: 'http://10.0.2.2:3001',
-      );
+  /// Pisah string "a,b,c" jadi daftar URL, buang spasi & entri kosong.
+  static List<String> parseUrls(String raw) => raw
+      .split(',')
+      .map((url) => url.trim())
+      .where((url) => url.isNotEmpty)
+      .toList();
+
+  static List<String> get configuredBaseUrls {
+    final multi =
+        parseUrls(const String.fromEnvironment('KANTINKU_API_BASE_URLS'));
+    if (multi.isNotEmpty) return multi;
+
+    final single = const String.fromEnvironment('KANTINKU_API_BASE_URL');
+    if (single.isNotEmpty) return <String>[single];
+
+    return const <String>[
+      'http://127.0.0.1:3001',
+      'http://localhost:3001',
+      'http://10.0.2.2:3001',
+    ];
+  }
+
+  static String get defaultBaseUrl => configuredBaseUrls.first;
 
   /// Alamat yang terakhir berhasil dipakai (untuk diagnosa).
   String? get activeBaseUrl => _activeBaseUrl;
