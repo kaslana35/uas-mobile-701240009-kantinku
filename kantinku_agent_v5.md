@@ -1,6 +1,6 @@
-# `agent.md` — Aturan Operasional AI Coding Agent: **KantinKu** (v5.1 — REST API + SQLite)
+# `agent.md` — Aturan Operasional AI Coding Agent: **KantinKu** (v6 — REST API only)
 
-Dokumen ini adalah kontrak operasional (*guardrails*) bagi AI coding agent dalam membangun aplikasi **KantinKu** (Katalog Menu Kantin) berbasis **Flutter 3.x / Dart 3.x (Material 3)** dengan arsitektur **Hybrid (REST API + SQLite)** dan **Provider** (tanpa Firebase).
+Dokumen ini adalah kontrak operasional (*guardrails*) bagi AI coding agent dalam membangun aplikasi **KantinKu** (Katalog Menu Kantin) berbasis **Flutter 3.x / Dart 3.x (Material 3)** dengan arsitektur **REST API** dan **Provider** (tanpa Firebase).
 
 ---
 
@@ -12,7 +12,6 @@ Dokumen ini adalah kontrak operasional (*guardrails*) bagi AI coding agent dalam
 
 ### 1.2 Pembagian Tanggung Jawab Arsitektur & Peran Pengguna
 1. **REST API (`RemoteApiService` — Backend Utama *Online*):** Berperan sebagai sumber data *online* untuk mengambil dan mengelola daftar lapak (`/stalls`), daftar menu (`/menus`), dan mengirim pesanan (`/orders`) dalam format JSON (`fromJson`/`toJson`).
-2. **SQLite (`LocalDbService` — *Cache* Lokal & Ketahanan *Offline*):** Menyimpan salinan (*cache*) lokal pada 4 tabel: `stalls`, `menus`, `orders`, dan `order_items` (`fromMap`/`toMap`) agar aplikasi tetap berjalan lancar tanpa *crash* saat koneksi terputus (*offline*).
 3. **Dua Peran Pengguna via `BottomNavigationBar` (Tanpa Login):**
    * Navigasi utama **hanya** memakai `BottomNavigationBar` dengan 4 tab tetap: **Menu, Keranjang, Riwayat, Profil** (tanpa `Drawer`/`AppDrawer`).
    * **Mode Pembeli (Mahasiswa):** `CatalogScreen` (tab **Menu**), `CartScreen` (tab **Keranjang**), `OrderHistoryScreen` (tab **Riwayat**), `ProfileScreen` (tab **Profil**), serta sub-halaman `MenuDetailScreen` dan `OrderSummaryScreen`.
@@ -81,8 +80,8 @@ Pembangunan kode wajib mengikuti urutan ketergantungan dari bawah ke atas (*bott
 
 ### 3.2 Pre-Mortem Edge Cases (Skenario Uji Sebelum Modul Selesai)
 Sebelum menyatakan sebuah fitur selesai, AI wajib memverifikasi skenario kegagalan berikut:
-1. **Offline Saat Buka Aplikasi:** REST API gagal dijangkau atau timeout -> aplikasi tidak *crash*, data tetap muncul dari SQLite, banner *"Mode Offline (Cache)"* tampil.
-2. **Cache SQLite Kosong & Offline:** Aplikasi menampilkan state `empty` / `error` yang ramah dengan tombol *Coba Lagi*.
+1. **Gagal Jaringan Saat Buka Aplikasi:** REST API gagal/timeout -> aplikasi tidak *crash*, menampilkan state *error* + tombol *Coba Lagi*.
+2. **Data Kosong dari REST:** Aplikasi menampilkan state `empty` yang ramah dengan tombol *Coba Lagi*.
 3. **Menu Stok Habis (`isAvailable == false`):** Tombol *Tambah ke Keranjang* di `MenuDetailScreen` nonaktif dan menampilkan *"Stok Habis"*.
 4. **Validasi Form CRUD (Lapak & Menu):** Input nama kosong, `stallId` belum dipilih, harga `0` atau negatif, atau huruf pada kolom harga -> form menolak simpan dan menampilkan pesan validasi.
 5. **Keranjang Kosong & Double-Tap Checkout:** Tombol buat pesanan dicegah saat keranjang kosong, dan menekan tombol konfirmasi dua kali berturut-turut tidak menghasilkan pesanan ganda (`clientOrderId` unik + *loading guard*).
@@ -94,7 +93,7 @@ Sebelum menyatakan sebuah fitur selesai, AI wajib memverifikasi skenario kegagal
 
 ### 4.1 Pause Conditions (`[PAUSE_FOR_USER_INPUT]`)
 AI wajib berhenti dan meminta keputusan pengguna apabila:
-* Terjadi perubahan skema 4 tabel SQLite (`stalls`, `menus`, `orders`, `order_items`) atau kontrak endpoint/format JSON REST API yang memengaruhi data yang sudah ada.
+* Terjadi perubahan kontrak endpoint/format JSON REST API yang memengaruhi data yang sudah ada.
 * `flutter analyze` atau `flutter test` gagal berulang kali pada modul yang sama.
 
 ### 4.2 State Compression

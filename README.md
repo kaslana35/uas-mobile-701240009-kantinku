@@ -1,6 +1,6 @@
 # KantinKu
 
-Aplikasi katalog menu kantin berbasis **Flutter 3.x / Dart 3.x (Material 3)** dengan arsitektur **hybrid REST API + SQLite** dan state management **Provider**. Tidak memakai Firebase dan tidak memakai login.
+Aplikasi katalog menu kantin berbasis **Flutter 3.x / Dart 3.x (Material 3)** dengan arsitektur **REST API** dan state management **Provider**. Tidak memakai Firebase dan tidak memakai login.
 
 **NIM:** 701240009 · **Repo:** `uas-mobile-701240009-kantinku`
 
@@ -127,7 +127,7 @@ lib/
   theme/                 palet terracotta–cream
   models/                MenuItem, CartItem, OrderSummary
   utils/                 PriceCalculator (Dart murni)
-  services/              LocalDbService, RemoteApiService
+  services/              RemoteApiService
   repositories/          MenuRepository (hybrid fallback)
   providers/             StallProvider, MenuProvider, CartProvider
   widgets/               AppBottomNav dan komponen reusable
@@ -143,5 +143,5 @@ screenshots/             bukti 5 layar utama (Hari 5)
 - Dua peran: **Mode Pembeli (Mahasiswa)** dan **Mode Pengelola (Admin)**, tanpa login. Navigasi utama memakai bottom nav (Menu, Keranjang, Riwayat, Profil); mode pengelola diakses dari halaman Profil (**Kelola Menu** & **Kelola Lapak**).
 - Setiap menu dimiliki satu lapak; katalog bisa difilter per lapak. Seed 3 lapak di `mock-api/db.json`.
 - Pembayaran hanya `tunai` (Bayar di Kantin) atau `qris` (QRIS / E-Wallet Simulasi).
-- Semua ilustrasi menu disimpan lokal di `assets/images/` (8 gambar, hasil generasi Gemini, di-resize ke 800×800) agar tetap tampil saat offline. QRIS statis juga dibuat lokal.
+- Semua ilustrasi menu disimpan sebagai aset aplikasi di `assets/images/` (8 gambar, hasil generasi Gemini, di-resize ke 800×800). QRIS statis juga dibuat lokal.
 - Sumber paket: `provider`, `sqflite`, `http`, `path`, `synchronized`, `uuid`, `material_ui`, `chokidar`, `lowdb`, `json-server` — dicantumkan di `pubspec.yaml` / `mock-api/package.json`.

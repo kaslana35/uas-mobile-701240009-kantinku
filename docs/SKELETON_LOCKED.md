@@ -103,32 +103,6 @@ class PriceCalculator {
 
 ## Layer 2 — Services & Repository
 
-### `lib/services/local_db_service.dart`
-```dart
-class LocalDbService {
-  LocalDbService({Database? database});     // injectable untuk test
-  Future<Database> get database;
-
-  Future<void> init();                      // CREATE TABLE menus, orders, order_items
-  Future<List<MenuItem>> getMenus();
-  Future<MenuItem?> getMenu(String id);
-  Future<void> upsertMenus(List<MenuItem> menus);
-  Future<void> insertMenu(MenuItem menu);   // isSynced = 0
-  Future<void> updateMenu(MenuItem menu);   // isSynced = 0
-  Future<void> deleteMenu(String id);
-  Future<void> markMenuSynced(String id);
-  Future<List<MenuItem>> getPendingMenus();
-  // Tombstone offline (Hari 3, disetujui pengguna)
-  Future<List<String>> getPendingDeleteIds();
-  Future<void> markPendingDelete(String id);
-
-  Future<void> saveOrder(OrderSummary order); // order + item-item dalam 1 transaction
-  Future<void> markOrderSynced(String id);
-  Future<List<OrderSummary>> getOrders();
-  Future<OrderSummary?> getOrder(String id);
-}
-```
-
 ### `lib/services/remote_api_service.dart`
 ```dart
 class ApiException implements Exception {
@@ -138,14 +112,18 @@ class ApiException implements Exception {
 
 class RemoteApiService {
   RemoteApiService({http.Client? client, String? baseUrl});
-  static String get defaultBaseUrl =>
-      const String.fromEnvironment('KANTINKU_API_BASE_URL',
-          defaultValue: 'http://10.0.2.2:3001');
+  static List<String> parseUrls(String raw);
+  static List<String> get configuredBaseUrls; // KANTINKU_API_BASE_URLS -> ...
 
   Future<List<MenuItem>> fetchMenus();
+  Future<List<Stall>> fetchStalls();
+  Future<List<OrderSummary>> fetchOrders();
   Future<MenuItem> createMenu(MenuItem menu);
   Future<MenuItem> updateMenu(MenuItem menu);
   Future<void> deleteMenu(String id);
+  Future<Stall> createStall(Stall stall);
+  Future<Stall> updateStall(Stall stall);
+  Future<void> deleteStall(String id);
   Future<void> sendOrder(OrderSummary order);
 }
 ```
@@ -153,14 +131,19 @@ class RemoteApiService {
 ### `lib/repositories/menu_repository.dart`
 ```dart
 class MenuRepository {
-  MenuRepository({required LocalDbService local, required RemoteApiService remote});
+  MenuRepository({required RemoteApiService remote});
 
-  Future<List<MenuItem>> getCachedMenus(); // baca SQLite instan, tanpa sync
-  Future<List<MenuItem>> loadMenus();   // cache dulu, lalu sync latar belakang
-  Future<bool> syncMenus();             // true = online, false = offline
+  Future<List<MenuItem>> getCachedMenus(); // fetch REST API
+  Future<List<MenuItem>> loadMenus();
+  Future<List<Stall>> getStalls();
+  Future<bool> syncMenus();             // true = sukses, false = gagal jaringan
+  Future<bool> syncStalls();
   Future<void> createMenu(MenuItem menu);
   Future<void> updateMenu(MenuItem menu);
   Future<void> deleteMenu(String id);
+  Future<void> createStall(Stall stall);
+  Future<void> updateStall(Stall stall);
+  Future<void> deleteStall(String id);
   Future<void> submitOrder(OrderSummary order);
   Future<List<OrderSummary>> getOrders();
 }
@@ -273,18 +256,15 @@ Base URL: `String.fromEnvironment('KANTINKU_API_BASE_URL', defaultValue: 'http:/
 | `DELETE` | `/stalls/:id` | Hapus lapak |
 | `POST` | `/orders` | Kirim pesanan + `items[]` |
 
-Timeout: 8 detik. Sukses = HTTP 200/201 → `isSynced = 1`; gagal → `isSynced = 0` + banner offline/error.
+Timeout 3 detik per kandidat URL. Sukses = HTTP 200/201; gagal jaringan → state error + tombol Coba Lagi.
 
-## Skema SQLite (4 tabel)
+## Penyimpanan (REST-only)
 
-`stalls(id TEXT PK, name, owner_name, location, is_available INTEGER DEFAULT 1, is_synced INTEGER DEFAULT 0, pending_delete INTEGER DEFAULT 0, updated_at TEXT)`
+Tidak ada tabel SQLite. Penyimpanan permanen memakai endpoint `json-server`:
 
-`menus(id TEXT PK, name, category, stall_id TEXT FK RESTRICT, price, description, image_url, rating REAL DEFAULT 4.8, review_count INTEGER DEFAULT 0, review_preview_1 TEXT, review_preview_2 TEXT, is_available INTEGER DEFAULT 1, is_synced INTEGER DEFAULT 0, pending_delete INTEGER DEFAULT 0, updated_at TEXT)`
+| Endpoint | Koleksi |
+|---|---|
+| `/stalls` | `id, name, ownerName, location, isAvailable, isSynced, updatedAt` |
+| `/menus` | `id, name, category, stallId, price, description, imageUrl, rating, reviewCount, reviewPreview1, reviewPreview2, isAvailable, isSynced, updatedAt` |
+| `/orders` | `id, clientOrderId, customerName, totalItems, totalPrice, paymentMethod, paymentStatus, isSynced, createdAt, items[]` |
 
-> `pending_delete` adalah tombstone cache lokal untuk hapus offline; tidak dikirim ke REST API. `deleteMenu`gagal karena FK `RESTRICT` juga ditandai tombstone agar baris tetap tersembunyi.
-
-`orders(id TEXT PK, client_order_id TEXT, customer_name, total_items, total_price, payment_method, payment_status, is_synced INTEGER DEFAULT 0, created_at TEXT)`
-
-`order_items(id INTEGER PK AUTOINCREMENT, order_id TEXT FK CASCADE, menu_id TEXT FK RESTRICT, menu_name, unit_price, quantity, subtotal, note TEXT)`
-
-> Catatan: `review_preview_1` / `review_preview_2` ditambahkan di Hari 1 untuk memenuhi agent-v5 §1.3; DBML v2 dan ERD ikut diperbarui.

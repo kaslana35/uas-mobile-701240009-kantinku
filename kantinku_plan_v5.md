@@ -1,6 +1,6 @@
-# `plan.md` — Peta Jalan Eksekusi Proyek **KantinKu** (v5.1 — REST API + SQLite)
+# `plan.md` — Peta Jalan Eksekusi Proyek **KantinKu** (v6 — REST API only)
 
-Dokumen ini disusun menggunakan pendekatan **Backcasting ($S_T \to S_0$)**, mengunci target akhir rilis v1.0 dan seluruh syarat penilaian **UAS Pemrograman Mobile SI 5** (batas pengumpulan **21 Desember 2026**), dengan arsitektur **REST API + SQLite** (tanpa Firebase) serta pemisahan peran **Mahasiswa (Pembeli)** dan **Pengelola Kantin (Admin)** melalui **`BottomNavigationBar` 4 tab**.
+Dokumen ini disusun menggunakan pendekatan **Backcasting ($S_T \to S_0$)**, mengunci target akhir rilis v1.0 dan seluruh syarat penilaian **UAS Pemrograman Mobile SI 5** (batas pengumpulan **21 Desember 2026**), dengan arsitektur **REST API** (tanpa Firebase) serta pemisahan peran **Mahasiswa (Pembeli)** dan **Pengelola Kantin (Admin)** melalui **`BottomNavigationBar` 4 tab**.
 
 ---
 
@@ -18,9 +18,9 @@ Aplikasi **KantinKu** dinyatakan siap kumpul apabila memenuhi seluruh poin berik
      6. `ProfileScreen` (tab **Profil**: informasi mode aplikasi & pintu masuk **Kelola Menu** serta **Kelola Lapak**).
      7. `ManageMenuScreen` (CRUD lengkap menu khusus Pengelola Kantin: tambah, ubah, hapus dengan dialog konfirmasi + form validasi).
      8. `ManageStallScreen` (CRUD lengkap lapak kantin khusus Pengelola Kantin: tambah, ubah, hapus dengan dialog konfirmasi + peringatan jika masih memiliki menu).
-   * **Hybrid Persistence:** **REST API** sebagai backend utama *online* (`fromJson`/`toJson`) + **SQLite** sebagai *cache* lokal (*offline-first*, `fromMap`/`toMap`) pada 4 tabel: `stalls`, `menus`, `orders`, `order_items`.
+   * **Persistence:** **REST API** (`fromJson`/`toJson`) sebagai satu-satunya penyimpanan permanen; tidak ada SQLite/cache lokal.
    * **State Management:** `Provider` (`StallProvider`, `MenuProvider`, dan `CartProvider`) menangani `loading`, `empty`, `error`, dan `offline`.
-   * **Sinkronisasi Terkendali:** Perubahan lokal dengan `isSynced = 0` dikirim ulang saat tombol **Sync**, *pull-to-refresh*, atau aplikasi dibuka (tanpa *background worker*); `clientOrderId` (UUID) mencegah duplikasi pesanan saat *retry*.
+   * **Sinkronisasi:** Semua operasi langsung ke REST API; `clientOrderId` (UUID) mencegah duplikasi pesanan saat *retry*. Tombol **Sync** / *pull-to-refresh* memuat ulang data.
    * **Pengayaan (Nilai Tambah):** Fitur **pencarian, filter lapak & kategori** + minimal 1 *unit test* (`flutter test`) lolos.
 2. **Kualitas Kode & GitHub (Skor 4):**
    * Nama repo: `uas-mobile-<nim>-kantinku` (publik).
@@ -30,7 +30,7 @@ Aplikasi **KantinKu** dinyatakan siap kumpul apabila memenuhi seluruh poin berik
    * `flutter analyze` lolos tanpa *error*.
 3. **Luaran Rilis & Akademik:**
    * APK release (`KantinKu_<NIM>_v1.0.0.apk`) diuji di HP Android sungguhan dan diunggah ke GitHub Releases (`v1.0.0`).
-   * Laporan PDF (`Laporan_UAS_<NIM>_KantinKu.pdf`, 12-20 halaman): mencantumkan 2 peran pengguna di Bab 2 (beserta catatan bahwa akses Pengelola tanpa login adalah penyederhanaan demonstrasi MVP UAS), **Use Case Diagram (`kantinku_usecase.png`)**, **ERD (`kantinku_erd_v2.png` dengan entitas `stalls`)**, **Flowchart (`kantinku_flowchart_v2.png`)**, struktur 4 tabel SQLite, format JSON REST API, catatan ulasan *dummy* statis, serta catatan bagian yang dibantu AI.
+   * Laporan PDF (`Laporan_UAS_<NIM>_KantinKu.pdf`, 12-20 halaman): mencantumkan 2 peran pengguna di Bab 2 (beserta catatan bahwa akses Pengelola tanpa login adalah penyederhanaan demonstrasi MVP UAS), **Use Case Diagram (`kantinku_usecase.png`)**, **ERD (`kantinku_erd_v2.png` dengan entitas `stalls`)**, **Flowchart (`kantinku_flowchart_v2.png`)**, format JSON REST API, catatan ulasan *dummy* statis, serta catatan bagian yang dibantu AI.
    * Video penjelasan (8-12 menit, wajah tampil).
 
 ---
@@ -61,7 +61,7 @@ Aplikasi **KantinKu** dinyatakan siap kumpul apabila memenuhi seluruh poin berik
 
 ### Hari 3 (14 Des 2026) — Phase 2: Hybrid Persistence (REST API + SQLite)
 * **Tugas:**
-  * Implementasi `LocalDbService` (SQLite 4 tabel: `stalls`, `menus` [FK `stall_id`], `orders` [kolom `client_order_id`], dan `order_items`).
+  * Repository langsung memanggil `RemoteApiService`; tidak ada `LocalDbService`.
   * Implementasi `RemoteApiService` (HTTP `GET`, `POST`, `PUT`, `DELETE` untuk `/stalls`, `/menus`, `/orders` dengan penanganan timeout & status kode).
   * Implementasi `MenuRepository` untuk mengatur alur *hybrid*: baca SQLite instan -> sinkron REST API -> *retry* item `isSynced = 0` saat Sync/pull-to-refresh/start -> *fallback* aman saat *offline*.
 * **Target Commit (Hari 3):**
@@ -92,7 +92,7 @@ Aplikasi **KantinKu** dinyatakan siap kumpul apabila memenuhi seluruh poin berik
 ### Hari 6 (19-20 Des 2026) — Phase 5: Pengujian Final, Build APK Release, README & Laporan
 * **Tugas:**
   * Jalankan `flutter analyze` dan `flutter test` final.
-  * Lakukan *black-box testing* (skenario *online*, *offline*, cache kosong, stok habis, form kosong, hapus lapak/menu dengan konfirmasi, *double-tap checkout*, dua metode pembayaran, dan *retry sync*).
+  * Lakukan *black-box testing* (skenario *online*, gagal jaringan, data kosong, stok habis, form kosong, hapus lapak/menu dengan konfirmasi, *double-tap checkout*, dua metode pembayaran, dan *retry sync*).
   * Atur versi di `pubspec.yaml` (`1.0.0+1`), jalankan `flutter build apk --release`, ganti nama menjadi `KantinKu_<NIM>_v1.0.0.apk`, lalu uji pasang di HP Android sungguhan.
   * Ambil minimal **5 screenshot** utama (disarankan 6-8 mencakup `ManageStallScreen` & `OrderHistoryScreen`), simpan ke `screenshots/`, lengkapi `README.md`, dan unggah APK ke GitHub Releases (`v1.0.0`).
   * Finalisasi `Laporan_UAS_<NIM>_KantinKu.pdf` (12-20 halaman) dan rekam video penjelasan (8-12 menit, wajah tampil).
