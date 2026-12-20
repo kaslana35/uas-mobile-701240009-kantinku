@@ -142,6 +142,7 @@ screenshots/             bukti 5 layar utama (Hari 5)
 
 - Dua peran: **Mode Pembeli (Mahasiswa)** dan **Mode Pengelola (Admin)**, tanpa login. Navigasi utama memakai bottom nav (Menu, Keranjang, Riwayat, Profil); mode pengelola diakses dari halaman Profil (**Kelola Menu** & **Kelola Lapak**).
 - Setiap menu dimiliki satu lapak; katalog bisa difilter per lapak. Seed 3 lapak di `mock-api/db.json`.
+- Saat checkout, pembeli memilih **meja kosong**; meja yang dipilih ditandai terisi dan nomornya muncul di struk. Seed 6 meja di `mock-api/db.json` (`/tables`).
 - Pembayaran hanya `tunai` (Bayar di Kantin) atau `qris` (QRIS / E-Wallet Simulasi).
 - Semua ilustrasi menu disimpan sebagai aset aplikasi di `assets/images/` (8 gambar, hasil generasi Gemini, di-resize ke 800×800). QRIS statis juga dibuat lokal.
 - Sumber paket: `provider`, `sqflite`, `http`, `path`, `synchronized`, `uuid`, `material_ui`, `chokidar`, `lowdb`, `json-server` — dicantumkan di `pubspec.yaml` / `mock-api/package.json`.

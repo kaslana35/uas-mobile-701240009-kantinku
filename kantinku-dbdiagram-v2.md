@@ -40,6 +40,7 @@ POST /orders
 {
   "id": "ORD-20261220-001",
   "clientOrderId": "uuid-dari-perangkat",
+  "tableId": "T-03",
   "customerName": "Budi",
   "totalItems": 2,
   "totalPrice": 20000,
@@ -70,7 +71,8 @@ POST /orders
 
 | Method | Endpoint | Fungsi |
 |---|---|---|
-| `GET` | `/stalls`, `/menus`, `/orders` | Ambil daftar |
+| `GET` | `/stalls`, `/menus`, `/orders`, `/tables` | Ambil daftar |
+| `PUT` | `/tables/:id` | Tandai meja terisi |
 | `POST` | `/stalls`, `/menus`, `/orders` | Tambah |
 | `PUT` | `/stalls/:id`, `/menus/:id` | Ubah |
 | `DELETE` | `/stalls/:id`, `/menus/:id` | Hapus |
