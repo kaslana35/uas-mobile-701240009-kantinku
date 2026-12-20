@@ -191,15 +191,24 @@ class RemoteApiService {
     );
   }
 
+  /// Idempoten: kalau `clientOrderId` sudah pernah terkirim, tidak POST lagi.
   Future<void> sendOrder(OrderSummary order) async {
     final body = jsonEncode(order.toJson());
-    await _send(
-      (base) => _client.post(
+    await _send((base) async {
+      final existing = await _client.get(_uri(
+        base,
+        '/orders?clientOrderId=${Uri.encodeComponent(order.clientOrderId)}',
+      ));
+      if (existing.statusCode == 200) {
+        final decoded = _decode(existing.body);
+        if (decoded is List && decoded.isNotEmpty) return existing;
+      }
+      return _client.post(
         _uri(base, '/orders'),
         headers: _headers,
         body: body,
-      ),
-    );
+      );
+    });
   }
 
   // --- Lapak ---

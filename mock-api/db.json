@@ -110,6 +110,73 @@
       "updatedAt": "2026-12-12T08:00:00Z"
     }
   ],
-  "orders": [],
+  "orders": [
+    {
+      "id": "4GNRPYH8B6Q",
+      "customerName": "bayu",
+      "totalItems": 1,
+      "totalPrice": 5000,
+      "paymentMethod": "tunai",
+      "paymentStatus": "Menunggu Pembayaran di Kantin",
+      "isSynced": 0,
+      "createdAt": "2026-12-17T21:27:26.034665",
+      "items": [
+        {
+          "menu": {
+            "id": "M-002",
+            "name": "Es Teh Manis",
+            "category": "Minuman",
+            "stallId": "S-003",
+            "price": 5000,
+            "description": "Teh manis dingin, penyerta pas untuk makan siang.",
+            "imageUrl": "assets/images/es_teh_manis.png",
+            "rating": 4.5,
+            "reviewCount": 18,
+            "reviewPreview1": "Cukup manis dan menyegarkan.",
+            "reviewPreview2": "Harganya terjangkau.",
+            "isAvailable": 1,
+            "isSynced": 1,
+            "updatedAt": "2026-12-12T08:00:00.000Z"
+          },
+          "quantity": 1,
+          "subtotal": 5000,
+          "note": "less sugar"
+        }
+      ]
+    },
+    {
+      "id": "dVRov13_ShE",
+      "customerName": "",
+      "totalItems": 1,
+      "totalPrice": 5000,
+      "paymentMethod": "tunai",
+      "paymentStatus": "Menunggu Pembayaran di Kantin",
+      "isSynced": 0,
+      "createdAt": "2026-12-17T21:29:42.785483",
+      "items": [
+        {
+          "menu": {
+            "id": "M-002",
+            "name": "Es Teh Manis",
+            "category": "Minuman",
+            "stallId": "S-003",
+            "price": 5000,
+            "description": "Teh manis dingin, penyerta pas untuk makan siang.",
+            "imageUrl": "assets/images/es_teh_manis.png",
+            "rating": 4.5,
+            "reviewCount": 18,
+            "reviewPreview1": "Cukup manis dan menyegarkan.",
+            "reviewPreview2": "Harganya terjangkau.",
+            "isAvailable": 1,
+            "isSynced": 1,
+            "updatedAt": "2026-12-12T08:00:00.000Z"
+          },
+          "quantity": 1,
+          "subtotal": 5000,
+          "note": ""
+        }
+      ]
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }

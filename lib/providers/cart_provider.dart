@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/cart_item.dart';
 import '../models/menu_item.dart';
@@ -138,6 +139,7 @@ class CartProvider extends ChangeNotifier {
 
       final order = OrderSummary(
         id: 'ORD-$stamp-$suffix',
+        clientOrderId: const Uuid().v4(),
         customerName: _customerName,
         totalItems: totalItems,
         totalPrice: totalPrice,

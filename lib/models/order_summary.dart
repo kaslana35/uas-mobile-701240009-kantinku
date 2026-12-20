@@ -9,6 +9,7 @@ class OrderSummary {
   static const String statusQris = 'Lunas (QRIS)';
 
   final String id;
+  final String clientOrderId; // UUID unik dari perangkat, anti-duplikat retry
   final String customerName;
   final int totalItems;
   final int totalPrice;
@@ -20,6 +21,7 @@ class OrderSummary {
 
   const OrderSummary({
     required this.id,
+    this.clientOrderId = '',
     this.customerName = '',
     required this.totalItems,
     required this.totalPrice,
@@ -40,6 +42,8 @@ class OrderSummary {
   ) {
     return OrderSummary(
       id: ModelCodec.string(orderMap['id'], 'id'),
+      clientOrderId:
+          ModelCodec.nullableString(orderMap['client_order_id']) ?? '',
       customerName: ModelCodec.nullableString(orderMap['customer_name']) ?? '',
       totalItems: ModelCodec.integer(orderMap['total_items'], 'total_items'),
       totalPrice: ModelCodec.integer(orderMap['total_price'], 'total_price'),
@@ -55,6 +59,7 @@ class OrderSummary {
 
   Map<String, Object?> toMap() => {
         'id': id,
+        'client_order_id': clientOrderId,
         'customer_name': customerName,
         'total_items': totalItems,
         'total_price': totalPrice,
@@ -91,6 +96,10 @@ class OrderSummary {
 
     return OrderSummary(
       id: ModelCodec.string(json['id'], 'id'),
+      clientOrderId: ModelCodec.nullableString(
+            json['clientOrderId'] ?? json['client_order_id'],
+          ) ??
+          '',
       customerName:
           ModelCodec.nullableString(json['customerName'] ?? json['customer_name']) ?? '',
       totalItems: ModelCodec.integer(json['totalItems'] ?? json['total_items'], 'totalItems'),
@@ -117,6 +126,7 @@ class OrderSummary {
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'clientOrderId': clientOrderId,
         'customerName': customerName,
         'totalItems': totalItems,
         'totalPrice': totalPrice,

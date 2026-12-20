@@ -66,6 +66,7 @@ void main() {
       expect(order!.paymentStatus, OrderSummary.statusQris);
       expect(order.customerName, 'Budi');
       expect(order.id, startsWith('ORD-'));
+      expect(order.clientOrderId, isNotEmpty);
       expect(repository.orders, hasLength(1));
       expect(cart.isEmpty, isTrue);
     });

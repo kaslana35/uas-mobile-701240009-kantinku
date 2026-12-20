@@ -11,7 +11,7 @@ import '../models/stall.dart';
 /// Cache lokal SQLite: tabel menus, orders, dan order_items.
 class LocalDbService {
   static const String dbName = 'kantinku.db';
-  static const int dbVersion = 2;
+  static const int dbVersion = 3;
 
   final Database? _injected;
   Database? _opened;
@@ -88,6 +88,7 @@ class LocalDbService {
     await db.execute('''
       CREATE TABLE orders (
         id TEXT PRIMARY KEY,
+        client_order_id TEXT,
         customer_name TEXT,
         total_items INTEGER NOT NULL,
         total_price INTEGER NOT NULL,

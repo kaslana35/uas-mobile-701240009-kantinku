@@ -13,6 +13,7 @@ MenuItem menu(String id, int price) => MenuItem(
 
 OrderSummary sampleOrder() => OrderSummary(
       id: 'ORD-20261212-001',
+      clientOrderId: 'client-001',
       customerName: 'Bud',
       totalItems: 2,
       totalPrice: 20000,
