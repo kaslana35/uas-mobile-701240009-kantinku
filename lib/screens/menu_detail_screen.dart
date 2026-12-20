@@ -111,6 +111,14 @@ class _MenuDetailScreenState extends State<MenuDetailScreen> {
                                 ),
                               ),
                             ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Data contoh (statis) — bukan ulasan asli pembeli',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppTheme.mutedCocoa,
+                              ),
+                            ),
                           ],
                           const SizedBox(height: 16),
                           Text(
