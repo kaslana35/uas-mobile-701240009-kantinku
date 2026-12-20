@@ -1,5 +1,5 @@
 import 'package:kantinku/models/stall.dart';
-import 'package:kantinku/providers/menu_provider.dart';
+import 'package:kantinku/providers/stall_provider.dart';
 import 'package:kantinku/theme/app_theme.dart';
 import 'package:kantinku/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,7 +18,7 @@ class _ManageStallScreenState extends State<ManageStallScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<MenuProvider>();
+    final provider = context.watch<StallProvider>();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Kelola Lapak')),
@@ -76,7 +76,7 @@ class _ManageStallScreenState extends State<ManageStallScreen> {
     );
   }
 
-  void _openForm(BuildContext context, MenuProvider provider, {Stall? stall}) {
+  void _openForm(BuildContext context, StallProvider provider, {Stall? stall}) {
     final nameController = TextEditingController(text: stall?.name ?? '');
     final ownerController =
         TextEditingController(text: stall?.ownerName ?? '');
@@ -175,7 +175,7 @@ class _ManageStallScreenState extends State<ManageStallScreen> {
 
   void _confirmDelete(
     BuildContext context,
-    MenuProvider provider,
+    StallProvider provider,
     Stall stall,
   ) {
     showDialog<void>(

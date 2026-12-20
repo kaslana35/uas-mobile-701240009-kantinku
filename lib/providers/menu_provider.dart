@@ -3,14 +3,13 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 
 import '../models/menu_item.dart';
-import '../models/stall.dart';
 import '../repositories/menu_repository.dart';
 import '../services/remote_api_service.dart';
 
 enum MenuStatus { initial, loading, ready, empty, error }
 
 /// State katalog: cache instan, sinkronisasi latar belakang, pencarian &
-/// filter kategori. Tidak ada query/HTTP di Widget.build().
+/// filter lapak/kategori. Tidak ada query/HTTP di Widget.build().
 class MenuProvider extends ChangeNotifier {
   final MenuRepository _repository;
 
@@ -22,9 +21,8 @@ class MenuProvider extends ChangeNotifier {
   bool _isLoading = false;
   String _searchQuery = '';
   String _selectedCategory = 'Semua';
-  String _selectedStall = 'Semua';
+  String _selectedStallId = 'Semua';
   List<MenuItem> _allMenus = [];
-  List<Stall> _stalls = [];
 
   MenuStatus get status => _status;
   String? get errorMessage => _errorMessage;
@@ -32,16 +30,9 @@ class MenuProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String get searchQuery => _searchQuery;
   String get selectedCategory => _selectedCategory;
-  String get selectedStall => _selectedStall;
+  String get selectedStallId => _selectedStallId;
   List<MenuItem> get allMenus => List.unmodifiable(_allMenus);
-  List<Stall> get stalls => List.unmodifiable(_stalls);
 
-  /// Nama lapak untuk id tertentu (kosong bila tidak ditemukan).
-  String stallName(String id) =>
-      _stalls.where((stall) => stall.id == id).map((stall) => stall.name).firstOrNull ??
-      '';
-
-  /// Daftar menu setelah filter kategori dan pencarian nama.
   List<MenuItem> get menus {
     final query = _searchQuery.trim().toLowerCase();
     return _allMenus.where((menu) {
@@ -50,7 +41,7 @@ class MenuProvider extends ChangeNotifier {
       final searchMatch =
           query.isEmpty || menu.name.toLowerCase().contains(query);
       final stallMatch =
-          _selectedStall == 'Semua' || menu.stallId == _selectedStall;
+          _selectedStallId == 'Semua' || menu.stallId == _selectedStallId;
       return categoryMatch && searchMatch && stallMatch;
     }).toList();
   }
@@ -62,15 +53,12 @@ class MenuProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Tampilkan cache lebih dulu agar UI tidak kosong saat loading.
-      _stalls = await _repository.getStalls();
       _allMenus = await _repository.getCachedMenus();
       _status = _allMenus.isEmpty ? MenuStatus.loading : MenuStatus.ready;
       notifyListeners();
 
       final online = await _repository.syncMenus();
       _isOffline = !online;
-      _stalls = await _repository.getStalls();
       _allMenus = await _repository.getCachedMenus();
       _status = _allMenus.isEmpty ? MenuStatus.empty : MenuStatus.ready;
     } on ApiException catch (error, stack) {
@@ -86,7 +74,7 @@ class MenuProvider extends ChangeNotifier {
   }
 
   /// Sync selalu memaksa percobaan baru agar tombol Sync bekerja walau
-  /// load sebelumnya sedang berjalan (write SQLite sudah diserialisasi).
+  /// load sebelumnya sedang berjalan.
   Future<void> refresh() => load(force: true);
 
   Future<void> retry() => load(force: true);
@@ -102,18 +90,9 @@ class MenuProvider extends ChangeNotifier {
   }
 
   void setStall(String stallId) {
-    _selectedStall = stallId;
+    _selectedStallId = stallId;
     notifyListeners();
   }
-
-  Future<bool> addStall(Stall stall) =>
-      _mutate(() => _repository.createStall(stall));
-
-  Future<bool> editStall(Stall stall) =>
-      _mutate(() => _repository.updateStall(stall));
-
-  Future<bool> removeStall(String id) =>
-      _mutate(() => _repository.deleteStall(id));
 
   Future<bool> addMenu(MenuItem menu) =>
       _mutate(() => _repository.createMenu(menu));
@@ -129,7 +108,6 @@ class MenuProvider extends ChangeNotifier {
     try {
       await action();
       _isOffline = !(await _repository.syncMenus());
-      _stalls = await _repository.getStalls();
       _allMenus = await _repository.getCachedMenus();
       _status = _allMenus.isEmpty ? MenuStatus.empty : MenuStatus.ready;
       notifyListeners();

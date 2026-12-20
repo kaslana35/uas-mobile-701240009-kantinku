@@ -1,4 +1,5 @@
 import 'package:kantinku/providers/menu_provider.dart';
+import 'package:kantinku/providers/stall_provider.dart';
 import 'package:kantinku/widgets/empty_state.dart';
 import 'package:kantinku/widgets/menu_card.dart';
 import 'package:kantinku/widgets/status_banner.dart';
@@ -18,6 +19,7 @@ class CatalogScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final menuProvider = context.watch<MenuProvider>();
+    final stallProvider = context.watch<StallProvider>();
 
     return Scaffold(
       appBar: AppBar(
@@ -56,17 +58,18 @@ class CatalogScreen extends StatelessWidget {
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 scrollDirection: Axis.horizontal,
-                itemCount: menuProvider.stalls.length + 1,
+                itemCount: stallProvider.stalls.length + 1,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final isAll = index == 0;
                   final value =
-                      isAll ? 'Semua' : menuProvider.stalls[index - 1].id;
-                  final label =
-                      isAll ? 'Semua Lapak' : menuProvider.stalls[index - 1].name;
+                      isAll ? 'Semua' : stallProvider.stalls[index - 1].id;
+                  final label = isAll
+                      ? 'Semua Lapak'
+                      : stallProvider.stalls[index - 1].name;
                   return FilterChip(
                     label: Text(label),
-                    selected: menuProvider.selectedStall == value,
+                    selected: menuProvider.selectedStallId == value,
                     onSelected: (_) => menuProvider.setStall(value),
                   );
                 },
@@ -89,14 +92,18 @@ class CatalogScreen extends StatelessWidget {
                 },
               ),
             ),
-            Expanded(child: _buildBody(context, menuProvider)),
+            Expanded(child: _buildBody(context, menuProvider, stallProvider)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context, MenuProvider provider) {
+  Widget _buildBody(
+    BuildContext context,
+    MenuProvider provider,
+    StallProvider stallProvider,
+  ) {
     final menus = provider.menus;
 
     if (menus.isEmpty && provider.isLoading) {
@@ -123,24 +130,32 @@ class CatalogScreen extends StatelessWidget {
       );
     }
 
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      itemCount: menus.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 0.78,
+    return RefreshIndicator(
+      onRefresh: () => provider.refresh(),
+      child: GridView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        itemCount: menus.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: 0.78,
+        ),
+        itemBuilder: (context, index) {
+          final menu = menus[index];
+          final stallName = stallProvider.stalls
+              .where((stall) => stall.id == menu.stallId)
+              .map((stall) => stall.name)
+              .firstOrNull ?? '';
+          return MenuCard(
+            menu: menu,
+            stallName: stallName,
+            onTap: () =>
+                Navigator.of(context).pushNamed('/menu', arguments: menu),
+          );
+        },
       ),
-      itemBuilder: (context, index) {
-        final menu = menus[index];
-        return MenuCard(
-          menu: menu,
-          stallName: provider.stallName(menu.stallId),
-          onTap: () =>
-              Navigator.of(context).pushNamed('/menu', arguments: menu),
-        );
-      },
     );
   }
 }

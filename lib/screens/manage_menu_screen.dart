@@ -1,5 +1,6 @@
 import 'package:kantinku/models/menu_item.dart';
 import 'package:kantinku/providers/menu_provider.dart';
+import 'package:kantinku/providers/stall_provider.dart';
 import 'package:kantinku/theme/app_theme.dart';
 import 'package:kantinku/utils/price_calculator.dart';
 import 'package:kantinku/widgets/empty_state.dart';
@@ -29,6 +30,7 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<MenuProvider>();
+    final stallProvider = context.watch<StallProvider>();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Kelola Menu')),
@@ -38,7 +40,7 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
               title: 'Belum ada menu',
               subtitle: 'Tambahkan menu baru untuk dikelola.',
               actionLabel: 'Tambah Menu',
-              onAction: () => _openForm(context, provider),
+              onAction: () => _openForm(context, provider, stallProvider),
             )
           : ListView.builder(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
@@ -59,7 +61,8 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
                           tooltip: 'Ubah menu',
                           icon: const Icon(Icons.edit_outlined),
                           onPressed: () =>
-                              _openForm(context, provider, menu: menu),
+                              _openForm(context, provider, stallProvider,
+                                  menu: menu),
                         ),
                         IconButton(
                           tooltip: 'Hapus menu',
@@ -75,14 +78,19 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
               },
             ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _openForm(context, provider),
+        onPressed: () => _openForm(context, provider, stallProvider),
         tooltip: 'Tambah menu',
         child: const Icon(Icons.add),
       ),
     );
   }
 
-  void _openForm(BuildContext context, MenuProvider provider, {MenuItem? menu}) {
+  void _openForm(
+    BuildContext context,
+    MenuProvider provider,
+    StallProvider stallProvider, {
+    MenuItem? menu,
+  }) {
     final nameController = TextEditingController(text: menu?.name ?? '');
     final priceController =
         TextEditingController(text: menu?.price.toString() ?? '');
@@ -93,7 +101,7 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
         : _menuAssets.keys.first;
     var category = menu?.category ?? 'Makanan';
     var stallId = menu?.stallId ??
-        (provider.stalls.isNotEmpty ? provider.stalls.first.id : '');
+        (stallProvider.stalls.isNotEmpty ? stallProvider.stalls.first.id : '');
     var available = menu?.isAvailable ?? true;
 
     showDialog<void>(
@@ -136,7 +144,7 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
                     label: const Text('Lapak'),
                     onSelected: (value) =>
                         setDialogState(() => stallId = value ?? ''),
-                    dropdownMenuEntries: provider.stalls
+                    dropdownMenuEntries: stallProvider.stalls
                         .map(
                           (stall) => DropdownMenuEntry<String>(
                             value: stall.id,
