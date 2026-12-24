@@ -15,7 +15,8 @@ Aplikasi katalog menu kantin **self-order** berbasis **Flutter 3.x / Dart 3.x (M
 | 2 — REST API, repository, Provider, multi-URL fallback | 14–20 Des 2026 | ✅ |
 | 3 — Bottom nav 3 tab, checkout, meja, status pesanan | 15–23 Des 2026 | ✅ |
 | 4 — Backend Express + SQLite, login/register, hashing, web panel | 23–24 Des 2026 | ✅ |
-| 5 — APK release, GitHub Releases, screenshot, video, laporan PDF | 24 Des 2026 | ⏳ |
+| 5 — APK release, GitHub Releases, README & laporan PDF | 24 Des 2026 | ✅ |
+| 6 — Screenshot terbaru, video demo, verifikasi link | menyusul | ⏳ |
 
 Kontrak teknis terkunci di [`docs/SKELETON_LOCKED.md`](docs/SKELETON_LOCKED.md).
 
@@ -31,55 +32,57 @@ Mahasiswa: tanpa login, langsung pesan                 Web panel (/): login Admi
 - **Penyimpanan permanen** ada di SQLite (`kantin_backend/db.sqlite`). Tidak ada cache offline; bila koneksi gagal tampil error + **Coba Lagi**.
 - Riwayat di app difilter ke pesanan yang dibuat dari perangkat itu (`clientOrderId` disimpan lokal), sehingga mahasiswa tidak melihat pesanan orang lain.
 
-## Panduan cepat untuk dosen (3 langkah)
+## Panduan menjalankan (untuk dosen / penguji)
 
-**Prasyarat:** Node.js **≥ 22.5** (backend memakai `node:sqlite`, diuji di Node v26) dan Flutter 3.x / Dart 3.x.
+**Prasyarat (versi yang diuji):**
+- **Node.js ≥ 22.5** (backend memakai `node:sqlite`; diuji di `v26.13.1`). Node 18/20 akan gagal membuka modul `node:sqlite`.
+- **Flutter 3.50.2 / Dart 3.14.2** (material channel stable).
+- HP Android terhubung lewat **USB** atau **satu Wi-Fi** dengan PC penguji.
 
-```bash
-# 1. Jalankan backend + web panel (http://localhost:3001/)
-cd kantin_backend
-npm install
-npm start
-
-# 2. Jalankan aplikasi Flutter dari source (ganti <IP-PC> dengan IP komputer penguji)
-cd ..
-flutter pub get
-flutter run --dart-define=KANTINKU_API_BASE_URLS=http://127.0.0.1:3001,http://<IP-PC>:3001
-```
-
-3. Login ke web panel dengan `admin` / `admin123` (atau `bu_sari` / `lapak123`), sementara aplikasi Flutter dipakai sebagai Mahasiswa **tanpa login**. Cek IP PC dengan `ipconfig`; sambungkan HP via USB (`adb reverse` otomatis dipasang `npm start`) atau satu Wi-Fi yang sama.
-
-> **Penting tentang APK di Releases:** `KantinKu_701240009_v1.0.0.apk` di-build dengan kandidat URL `https://thick-education-vessel-prerequisite.trycloudflare.com`, `http://127.0.0.1:3001`, dan `http://192.168.1.9:3001` (IP komputer penulis). APK itu **tidak akan tersambung** jika hanya menjalankan `npm start` di komputer lain tanpa tunnel/URL tersebut. Untuk pengujian di PC lain, gunakan `flutter run` seperti langkah 2, atau build ulang APK:
->
-> ```bash
-> flutter build apk --release \
->   --dart-define=KANTINKU_API_BASE_URLS=http://127.0.0.1:3001,http://<IP-PC-PENGUJI>:3001
-> ```
-
-## Menjalankan aplikasi & backend
+**Langkah 1 — Jalankan backend + web panel:**
 
 ```bash
-# 1. Backend (default)
 cd kantin_backend
 npm install
 npm start
 # API + web panel: http://localhost:3001/
-# Otomatis memasang adb reverse tcp:3001 tcp:3001 bila HP tersambung USB
-
-# 2. Flutter
-cd ..
-flutter pub get
-flutter run
 ```
 
-Verifikasi sebelum rilis:
+Seed otomatis dimuat ke `db.sqlite` saat pertama jalan: **3 lapak**, **8 menu**, **6 meja**, **3 akun uji**, dan contoh pesanan (termasuk satu dengan permintaan `less sugar`). Foto upload tersimpan di `kantin_backend/uploads/`.
+
+> **Jalur USB:** `npm start` otomatis menjalankan `adb reverse tcp:3001 tcp:3001` bila `adb` tersedia di `PATH`. Jika `adb` tidak di `PATH`, set variabel lingkungan `ADB_PATH` ke berkas `adb.exe` (mis. `C:\Users\<user>\AppData\Local\Android\Sdk\platform-tools\adb.exe`) sebelum `npm start`. Alternatif tanpa USB: gunakan jalur Wi-Fi LAN pada Langkah 2.
+
+**Langkah 2 — Jalankan aplikasi Flutter (dari source):**
+
+```bash
+cd ..
+flutter pub get
+flutter run --dart-define=KANTINKU_API_BASE_URLS=http://127.0.0.1:3001,http://<IP-PC-PENGUJI>:3001
+```
+
+Cek IP PC dengan `ipconfig` dan ganti `<IP-PC-PENGUJI>`. `127.0.0.1` dipakai lewat USB (`adb reverse`), IP LAN dipakai lewat Wi-Fi. **Jangan menjalankan `flutter run` tanpa `--dart-define`** pada HP fisik, karena fallback `10.0.2.2` hanya untuk emulator.
+
+**Langkah 3 — Coba alur utama:**
+
+1. Buka `http://localhost:3001/` di browser, login `admin` / `admin123` (panel Pendapatan, Pesanan, Menu, Meja, Lapak).
+2. Buka aplikasi di HP sebagai **Mahasiswa tanpa login**, pilih menu, isi **Permintaan untuk pemilik (opsional)**, tambah ke Keranjang.
+3. Pilih **meja kosong** + metode bayar (`tunai`/`qris`), tekan **Buat Pesanan**, lihat status di tab Riwayat.
+4. Kembali ke panel: lihat pesanan beserta permintaannya, ubah status (`Diproses` / `Siap Diambil` / `Selesai`) atau **Tandai Lunas** untuk tunai; cek Pendapatan.
+5. Di aplikasi, tekan **Selesai Makan** bila selesai (atau tunggu auto-selesai 45 menit) → meja kembali kosong.
+
+Verifikasi tambahan:
 
 ```bash
 flutter analyze
 flutter test
 ```
 
-Seed otomatis dimuat ke `db.sqlite` saat pertama jalan: **3 lapak**, **8 menu**, **6 meja**, **3 akun uji**, dan contoh pesanan (termasuk satu dengan permintaan `less sugar`). Foto upload tersimpan di `kantin_backend/uploads/`.
+> **Penting tentang APK di Releases:** `KantinKu_701240009_v1.0.0.apk` di-build dengan kandidat URL `https://thick-education-vessel-prerequisite.trycloudflare.com`, `http://127.0.0.1:3001`, dan `http://192.168.1.9:3001` (IP komputer penulis). APK itu **tidak akan tersambung** jika hanya menjalankan `npm start` di komputer lain tanpa tunnel/URL tersebut. Untuk pengujian di PC lain, gunakan Langkah 2, atau build ulang APK:
+>
+> ```bash
+> flutter build apk --release \
+>   --dart-define=KANTINKU_API_BASE_URLS=http://127.0.0.1:3001,http://<IP-PC-PENGUJI>:3001
+> ```
 
 ### Akun uji & registrasi
 
