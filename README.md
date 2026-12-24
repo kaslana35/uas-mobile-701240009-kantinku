@@ -31,6 +31,31 @@ Mahasiswa: tanpa login, langsung pesan                 Web panel (/): login Admi
 - **Penyimpanan permanen** ada di SQLite (`kantin_backend/db.sqlite`). Tidak ada cache offline; bila koneksi gagal tampil error + **Coba Lagi**.
 - Riwayat di app difilter ke pesanan yang dibuat dari perangkat itu (`clientOrderId` disimpan lokal), sehingga mahasiswa tidak melihat pesanan orang lain.
 
+## Panduan cepat untuk dosen (3 langkah)
+
+**Prasyarat:** Node.js **≥ 22.5** (backend memakai `node:sqlite`, diuji di Node v26) dan Flutter 3.x / Dart 3.x.
+
+```bash
+# 1. Jalankan backend + web panel (http://localhost:3001/)
+cd kantin_backend
+npm install
+npm start
+
+# 2. Jalankan aplikasi Flutter dari source (ganti <IP-PC> dengan IP komputer penguji)
+cd ..
+flutter pub get
+flutter run --dart-define=KANTINKU_API_BASE_URLS=http://127.0.0.1:3001,http://<IP-PC>:3001
+```
+
+3. Login ke web panel dengan `admin` / `admin123` (atau `bu_sari` / `lapak123`), sementara aplikasi Flutter dipakai sebagai Mahasiswa **tanpa login**. Cek IP PC dengan `ipconfig`; sambungkan HP via USB (`adb reverse` otomatis dipasang `npm start`) atau satu Wi-Fi yang sama.
+
+> **Penting tentang APK di Releases:** `KantinKu_701240009_v1.0.0.apk` di-build dengan kandidat URL `https://thick-education-vessel-prerequisite.trycloudflare.com`, `http://127.0.0.1:3001`, dan `http://192.168.1.9:3001` (IP komputer penulis). APK itu **tidak akan tersambung** jika hanya menjalankan `npm start` di komputer lain tanpa tunnel/URL tersebut. Untuk pengujian di PC lain, gunakan `flutter run` seperti langkah 2, atau build ulang APK:
+>
+> ```bash
+> flutter build apk --release \
+>   --dart-define=KANTINKU_API_BASE_URLS=http://127.0.0.1:3001,http://<IP-PC-PENGUJI>:3001
+> ```
+
 ## Menjalankan aplikasi & backend
 
 ```bash
@@ -80,13 +105,13 @@ flutter run --release -d <device-id> \
 - `http://192.168.1.9:3001` → Wi-Fi LAN (cek IP PC dengan `ipconfig`)
 - Tanpa `--dart-define`, mencoba `127.0.0.1`, `localhost`, dan `10.0.2.2`.
 
-Untuk akses dari luar jaringan saat demo, jalankan quick tunnel setelah `npm start`:
+Untuk akses dari luar jaringan saat demo, pasang `cloudflared` lalu jalankan quick tunnel setelah `npm start`:
 
 ```cmd
-D:\FlyEnv-Data\env\cloudflared\cloudflared.exe tunnel --url http://localhost:3001
+cloudflared tunnel --url http://localhost:3001
 ```
 
-Lalu build ulang APK dengan URL tunnel yang muncul sebagai kandidat pertama. URL quick tunnel berubah setiap dijalankan.
+Lalu build ulang APK dengan URL tunnel yang muncul sebagai kandidat pertama. URL quick tunnel berubah setiap dijalankan (opsional, tidak wajib untuk uji di satu jaringan).
 
 #### Izin firewall Windows (sekali, PowerShell Administrator)
 
