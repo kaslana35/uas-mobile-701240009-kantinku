@@ -1,9 +1,7 @@
 import 'package:kantinku/models/order_summary.dart';
-import 'package:kantinku/providers/menu_provider.dart';
 import 'package:kantinku/theme/app_theme.dart';
 import 'package:kantinku/utils/price_calculator.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class OrderSummaryScreen extends StatelessWidget {
   const OrderSummaryScreen({super.key});
@@ -19,7 +17,6 @@ class OrderSummaryScreen extends StatelessWidget {
     }
 
     final order = arguments;
-    final offline = context.watch<MenuProvider>().isOffline;
     final wib = order.createdAt.toUtc().add(const Duration(hours: 7));
     final time =
         '${wib.hour.toString().padLeft(2, '0')}:${wib.minute.toString().padLeft(2, '0')} WIB';
@@ -51,12 +48,7 @@ class OrderSummaryScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _pill(order.paymentStatus, AppTheme.offlineAmber),
-                const SizedBox(width: 8),
-                _pill(
-                  offline ? 'Tersimpan Lokal (Pending)' : 'Tersinkron',
-                  offline ? AppTheme.mutedCocoa : AppTheme.onlineGreen,
-                ),
+                _pill(order.orderStatus, AppTheme.terracotta),
               ],
             ),
             const SizedBox(height: 24),
@@ -71,6 +63,7 @@ class OrderSummaryScreen extends StatelessWidget {
                     _row('Waktu', time),
                     if (order.customerName.isNotEmpty)
                       _row('Pemesan', order.customerName),
+                    _row('Pembayaran', order.paymentStatus),
                     const Divider(height: 24),
                     ...order.items.map(
                       (item) => _row(

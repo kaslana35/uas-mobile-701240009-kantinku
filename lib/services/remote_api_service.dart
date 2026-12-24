@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 
 import 'package:http/http.dart' as http;
 
+import '../models/auth_user.dart';
 import '../models/dining_table.dart';
 import '../models/menu_item.dart';
 import '../models/order_summary.dart';
@@ -35,6 +36,7 @@ class RemoteApiService {
   final String baseUrl;
   final List<String> _candidates;
   String? _activeBaseUrl;
+  String? authToken;
 
   RemoteApiService({http.Client? client, String? baseUrl})
       : _client = client ?? http.Client(),
@@ -74,7 +76,25 @@ class RemoteApiService {
   Map<String, String> get _headers => {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
+        if (authToken != null && authToken!.isNotEmpty)
+          'Authorization': 'Bearer $authToken',
       };
+
+  Future<AuthUser> login(String username, String password) async {
+    final body = jsonEncode({'username': username, 'password': password});
+    final response = await _send(
+      (base) => _client.post(
+        _uri(base, '/login'),
+        headers: {'Content-Type': 'application/json'},
+        body: body,
+      ),
+    );
+    final decoded = _decode(response.body);
+    if (decoded is! Map) {
+      throw const ApiException('Format POST /login harus berupa objek');
+    }
+    return AuthUser.fromJson(Map<String, dynamic>.from(decoded));
+  }
 
   void dispose() {
     if (_ownsClient) _client.close();
@@ -263,6 +283,103 @@ class RemoteApiService {
         body: body,
       );
     });
+  }
+
+  Future<OrderSummary> updateOrderStatus(String orderId, String orderStatus) async {
+    final body = jsonEncode({'orderStatus': orderStatus});
+    final response = await _send(
+      (base) => _client.patch(
+        _uri(base, '/orders/${Uri.encodeComponent(orderId)}'),
+        headers: _headers,
+        body: body,
+      ),
+    );
+    final decoded = _decode(response.body);
+    if (decoded is! Map) {
+      throw const ApiException('Format update status order harus berupa objek');
+    }
+    return OrderSummary.fromJson(Map<String, dynamic>.from(decoded));
+  }
+
+  Future<OrderSummary> updatePaymentStatus(String orderId, String paymentStatus) async {
+    final body = jsonEncode({'paymentStatus': paymentStatus});
+    final response = await _send(
+      (base) => _client.patch(
+        _uri(base, '/orders/${Uri.encodeComponent(orderId)}'),
+        headers: _headers,
+        body: body,
+      ),
+    );
+    final decoded = _decode(response.body);
+    if (decoded is! Map) {
+      throw const ApiException('Format update status pembayaran harus berupa objek');
+    }
+    return OrderSummary.fromJson(Map<String, dynamic>.from(decoded));
+  }
+
+  Future<OrderSummary> finishOrder(String orderId, String clientOrderId) async {
+    final body = jsonEncode({'clientOrderId': clientOrderId});
+    final response = await _send(
+      (base) => _client.post(
+        _uri(base, '/orders/${Uri.encodeComponent(orderId)}/finish'),
+        headers: _headers,
+        body: body,
+      ),
+    );
+    final decoded = _decode(response.body);
+    if (decoded is! Map) {
+      throw const ApiException('Format finish order harus berupa objek');
+    }
+    return OrderSummary.fromJson(Map<String, dynamic>.from(decoded));
+  }
+
+  Future<String> uploadImage({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    final timeout = _candidates.length > 1 ? fallbackTimeout : requestTimeout;
+    Object? lastError;
+
+    for (final base in _candidates) {
+      try {
+        final request = http.MultipartRequest('POST', _uri(base, '/upload'));
+        if (authToken != null && authToken!.isNotEmpty) {
+          request.headers['Authorization'] = 'Bearer $authToken';
+        }
+        request.files.add(http.MultipartFile.fromBytes(
+          'image',
+          bytes,
+          filename: filename,
+        ));
+        final streamed = await request.send().timeout(timeout);
+        final response = await http.Response.fromStream(streamed);
+        if (response.statusCode == 200 || response.statusCode == 201) {
+          _activeBaseUrl = base;
+          final decoded = _decode(response.body);
+          if (decoded is! Map || decoded['url'] is! String) {
+            throw const ApiException('Respons upload tidak valid');
+          }
+          return decoded['url'] as String;
+        }
+        throw ApiException(
+          'Upload gagal (HTTP ${response.statusCode})',
+          statusCode: response.statusCode,
+        );
+      } on ApiException catch (error, stack) {
+        if (error.statusCode != null) rethrow;
+        developer.log('$base upload gagal: $error', name: 'RemoteApiService', error: error, stackTrace: stack, level: 900);
+        lastError = error;
+      } on TimeoutException catch (error, stack) {
+        developer.log('Timeout upload $base: $error', name: 'RemoteApiService', error: error, stackTrace: stack, level: 900);
+        lastError = const ApiException('Upload gambar timeout');
+      } on http.ClientException catch (error, stack) {
+        developer.log('Upload gagal $base: $error', name: 'RemoteApiService', error: error, stackTrace: stack, level: 900);
+        lastError = ApiException('Gagal upload gambar: ${error.message}');
+      }
+    }
+
+    if (lastError is ApiException) throw lastError;
+    throw const ApiException('Tidak ada endpoint upload yang bisa dijangkau');
   }
 
   // --- Lapak ---

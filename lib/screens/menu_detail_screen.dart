@@ -2,6 +2,7 @@ import 'package:kantinku/models/menu_item.dart';
 import 'package:kantinku/providers/cart_provider.dart';
 import 'package:kantinku/theme/app_theme.dart';
 import 'package:kantinku/utils/price_calculator.dart';
+import 'package:kantinku/widgets/menu_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -133,7 +134,7 @@ class _MenuDetailScreenState extends State<MenuDetailScreen> {
                           TextField(
                             controller: _noteController,
                             decoration: const InputDecoration(
-                              labelText: 'Catatan (opsional)',
+                              labelText: 'Permintaan untuk pemilik (opsional)',
                               hintText: 'Contoh: tidak pedas / es sedikit',
                             ),
                           ),
@@ -152,28 +153,11 @@ class _MenuDetailScreenState extends State<MenuDetailScreen> {
   }
 
   Widget _buildHero(MenuItem menu) {
-    final url = menu.imageUrl;
-    if (url == null || url.isEmpty) {
-      return Container(
-        height: 240,
-        color: AppTheme.terracotta,
-        child: const Center(
-          child: Icon(Icons.restaurant_rounded, size: 80, color: Colors.white),
-        ),
-      );
-    }
-    return Image.asset(
-      url,
+    return MenuImage(
+      source: menu.imageUrl,
       height: 240,
       width: double.infinity,
       fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => Container(
-        height: 240,
-        color: AppTheme.terracotta,
-        child: const Center(
-          child: Icon(Icons.restaurant_rounded, size: 80, color: Colors.white),
-        ),
-      ),
     );
   }
 

@@ -1,9 +1,14 @@
+import 'dart:io';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:kantinku/models/menu_item.dart';
+import 'package:kantinku/providers/auth_provider.dart';
 import 'package:kantinku/providers/menu_provider.dart';
 import 'package:kantinku/providers/stall_provider.dart';
 import 'package:kantinku/theme/app_theme.dart';
 import 'package:kantinku/utils/price_calculator.dart';
 import 'package:kantinku/widgets/empty_state.dart';
+import 'package:kantinku/widgets/menu_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -34,22 +39,28 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<MenuProvider>();
     final stallProvider = context.watch<StallProvider>();
+    final auth = context.watch<AuthProvider>();
+    final ownerStallId =
+        auth.user?.isPemilikLapak == true ? auth.user!.stallId : null;
+    final visibleMenus = ownerStallId == null
+        ? provider.menus
+        : provider.menus.where((m) => m.stallId == ownerStallId).toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Kelola Menu')),
-      body: provider.menus.isEmpty
+      body: visibleMenus.isEmpty
           ? EmptyState(
               icon: Icons.restaurant_menu_rounded,
               title: 'Belum ada menu',
               subtitle: 'Tambahkan menu baru untuk dikelola.',
               actionLabel: 'Tambah Menu',
-              onAction: () => _openForm(context, provider, stallProvider),
+              onAction: () => _openForm(context, provider, stallProvider, ownerStallId),
             )
           : ListView.builder(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
-              itemCount: provider.menus.length,
+              itemCount: visibleMenus.length,
               itemBuilder: (context, index) {
-                final menu = provider.menus[index];
+                final menu = visibleMenus[index];
                 return Card(
                   child: ListTile(
                     title: Text(menu.name),
@@ -64,7 +75,7 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
                           tooltip: 'Ubah menu',
                           icon: const Icon(Icons.edit_outlined),
                           onPressed: () =>
-                              _openForm(context, provider, stallProvider,
+                              _openForm(context, provider, stallProvider, ownerStallId,
                                   menu: menu),
                         ),
                         IconButton(
@@ -81,7 +92,7 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
               },
             ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _openForm(context, provider, stallProvider),
+        onPressed: () => _openForm(context, provider, stallProvider, ownerStallId),
         tooltip: 'Tambah menu',
         child: const Icon(Icons.add),
       ),
@@ -91,7 +102,8 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
   void _openForm(
     BuildContext context,
     MenuProvider provider,
-    StallProvider stallProvider, {
+    StallProvider stallProvider,
+    String? ownerStallId, {
     MenuItem? menu,
   }) {
     final nameController = TextEditingController(text: menu?.name ?? '');
@@ -99,13 +111,15 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
         TextEditingController(text: menu?.price.toString() ?? '');
     final descriptionController =
         TextEditingController(text: menu?.description ?? '');
-    var selectedImage = menu != null && _menuAssets.containsKey(menu.imageUrl)
-        ? menu.imageUrl!
+    var selectedImage = (menu?.imageUrl?.isNotEmpty == true)
+        ? menu!.imageUrl!
         : _menuAssets.keys.first;
     var category = menu?.category ?? 'Makanan';
-    var stallId = menu?.stallId ??
+    var stallId = ownerStallId ??
+        menu?.stallId ??
         (stallProvider.stalls.isNotEmpty ? stallProvider.stalls.first.id : '');
     var available = menu?.isAvailable ?? true;
+    var uploading = false;
 
     showDialog<void>(
       context: context,
@@ -147,7 +161,11 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
                     label: const Text('Lapak'),
                     onSelected: (value) =>
                         setDialogState(() => stallId = value ?? ''),
-                    dropdownMenuEntries: stallProvider.stalls
+                    dropdownMenuEntries: (ownerStallId == null
+                            ? stallProvider.stalls
+                            : stallProvider.stalls
+                                .where((s) => s.id == ownerStallId)
+                                .toList())
                         .map(
                           (stall) => DropdownMenuEntry<String>(
                             value: stall.id,
@@ -179,32 +197,45 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  ClipRRect(
+                  MenuImage(
+                    source: selectedImage,
+                    width: 260,
+                    height: 110,
+                    fit: BoxFit.cover,
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      selectedImage,
-                      width: 260,
-                      height: 110,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
-                        width: 260,
-                        height: 110,
-                        color: AppTheme.cream,
-                        child: const Icon(
-                          Icons.image_not_supported_outlined,
-                          size: 40,
-                          color: AppTheme.mutedCocoa,
-                        ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: uploading
+                            ? null
+                            : () async {
+                                final picker = ImagePicker();
+                                final picked = await picker.pickImage(
+                                  source: ImageSource.gallery,
+                                  imageQuality: 85,
+                                  maxWidth: 1200,
+                                );
+                                if (picked == null) return;
+                                setDialogState(() => selectedImage = picked.path);
+                              },
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: const Text('Pilih dari HP'),
                       ),
-                    ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   DropdownMenu<String>(
-                    initialSelection: selectedImage,
+                    initialSelection: _menuAssets.containsKey(selectedImage)
+                        ? selectedImage
+                        : null,
                     expandedInsets: EdgeInsets.zero,
-                    label: const Text('Gambar menu'),
+                    label: const Text('Atau pilih aset bawaan'),
                     onSelected: (value) => setDialogState(
-                      () => selectedImage = value ?? _menuAssets.keys.first,
+                      () => selectedImage = value ?? selectedImage,
                     ),
                     dropdownMenuEntries: _menuAssets.entries
                         .map(
@@ -215,6 +246,16 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
                         )
                         .toList(),
                   ),
+                  if (selectedImage.isNotEmpty && !_menuAssets.containsKey(selectedImage))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        selectedImage.startsWith('http')
+                            ? 'Menggunakan foto custom (URL)'
+                            : 'Foto custom dipilih dari HP (akan diupload saat simpan)',
+                        style: const TextStyle(fontSize: 11, color: AppTheme.mutedCocoa),
+                      ),
+                    ),
                   CheckboxListTile(
                     value: available,
                     onChanged: (value) =>
@@ -232,45 +273,74 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
               child: const Text('Batal'),
             ),
             FilledButton(
-              onPressed: () async {
-                if (!_formKey.currentState!.validate()) return;
-                final saved = MenuItem(
-                  id: menu?.id ?? 'M-${DateTime.now().millisecondsSinceEpoch}',
-                  name: nameController.text.trim(),
-                  category: category,
-                  stallId: stallId,
-                  price: int.parse(priceController.text.trim()),
-                  description: descriptionController.text.trim().isEmpty
-                      ? null
-                      : descriptionController.text.trim(),
-                  imageUrl: selectedImage,
-                  rating: menu?.rating ?? 4.8,
-                  reviewCount: menu?.reviewCount ?? 0,
-                  reviewPreview1: menu?.reviewPreview1,
-                  reviewPreview2: menu?.reviewPreview2,
-                  isAvailable: available,
-                  isSynced: false,
-                  updatedAt: DateTime.now(),
-                );
+              onPressed: uploading
+                  ? null
+                  : () async {
+                      if (!_formKey.currentState!.validate()) return;
+                      var imageUrl = selectedImage;
+                      final isLocalFile = imageUrl.isNotEmpty &&
+                          !imageUrl.startsWith('assets/') &&
+                          !imageUrl.startsWith('http://') &&
+                          !imageUrl.startsWith('https://') &&
+                          !imageUrl.startsWith('data:image');
+                      if (isLocalFile) {
+                        setDialogState(() => uploading = true);
+                        final bytes = await File(imageUrl).readAsBytes();
+                        final name = imageUrl.split(Platform.pathSeparator).last;
+                        final uploaded = await provider.uploadImage(
+                          bytes: bytes,
+                          filename: name.isEmpty ? 'menu.png' : name,
+                        );
+                        setDialogState(() => uploading = false);
+                        if (uploaded == null) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(provider.errorMessage ?? 'Upload gambar gagal'),
+                            ),
+                          );
+                          return;
+                        }
+                        imageUrl = uploaded;
+                      }
 
-                final ok = menu == null
-                    ? await provider.addMenu(saved)
-                    : await provider.editMenu(saved);
-                if (dialogContext.mounted) Navigator.pop(dialogContext);
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      ok
-                          ? (menu == null
-                              ? 'Menu ditambahkan'
-                              : 'Menu diperbarui')
-                          : (provider.errorMessage ?? 'Gagal menyimpan menu'),
-                    ),
-                  ),
-                );
-              },
-              child: const Text('Simpan'),
+                      final saved = MenuItem(
+                        id: menu?.id ?? 'M-${DateTime.now().millisecondsSinceEpoch}',
+                        name: nameController.text.trim(),
+                        category: category,
+                        stallId: stallId,
+                        price: int.parse(priceController.text.trim()),
+                        description: descriptionController.text.trim().isEmpty
+                            ? null
+                            : descriptionController.text.trim(),
+                        imageUrl: imageUrl,
+                        rating: menu?.rating ?? 4.8,
+                        reviewCount: menu?.reviewCount ?? 0,
+                        reviewPreview1: menu?.reviewPreview1,
+                        reviewPreview2: menu?.reviewPreview2,
+                        isAvailable: available,
+                        isSynced: false,
+                        updatedAt: DateTime.now(),
+                      );
+
+                      final ok = menu == null
+                          ? await provider.addMenu(saved)
+                          : await provider.editMenu(saved);
+                      if (dialogContext.mounted) Navigator.pop(dialogContext);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            ok
+                                ? (menu == null
+                                    ? 'Menu ditambahkan'
+                                    : 'Menu diperbarui')
+                                : (provider.errorMessage ?? 'Gagal menyimpan menu'),
+                          ),
+                        ),
+                      );
+                    },
+              child: Text(uploading ? 'Mengupload...' : 'Simpan'),
             ),
           ],
         ),

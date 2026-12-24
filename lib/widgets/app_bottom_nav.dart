@@ -1,7 +1,7 @@
 import 'package:kantinku/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Navigasi utama versi mockup v1: Menu, Keranjang, Riwayat, Profil.
+/// Navigasi utama: Menu, Keranjang, Riwayat.
 class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int>? onTap;
@@ -12,7 +12,7 @@ class AppBottomNav extends StatelessWidget {
     this.onTap,
   });
 
-  static const List<String> routes = ['/', '/cart', '/orders', '/profile'];
+  static const List<String> routes = ['/', '/cart', '/orders'];
 
   static void navigate(BuildContext context, int index) {
     if (index < 0 || index >= routes.length) return;
@@ -41,10 +41,6 @@ class AppBottomNav extends StatelessWidget {
         BottomNavigationBarItem(
           icon: Icon(Icons.history_rounded),
           label: 'Riwayat',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.person_outline),
-          label: 'Profil',
         ),
       ],
     );

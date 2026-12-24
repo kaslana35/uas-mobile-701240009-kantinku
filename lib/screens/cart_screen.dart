@@ -1,5 +1,6 @@
 import 'package:kantinku/models/cart_item.dart';
 import 'package:kantinku/models/order_summary.dart';
+import 'package:kantinku/providers/auth_provider.dart';
 import 'package:kantinku/providers/cart_provider.dart';
 import 'package:kantinku/providers/table_provider.dart';
 import 'package:kantinku/theme/app_theme.dart';
@@ -36,6 +37,7 @@ class _CartScreenState extends State<CartScreen> {
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
     final tableProvider = context.watch<TableProvider>();
+    final isPengelola = context.watch<AuthProvider>().isLoggedIn;
 
     return Scaffold(
       appBar: AppBar(
@@ -152,9 +154,17 @@ class _CartScreenState extends State<CartScreen> {
                       ),
                     ],
                   ),
+                  if (isPengelola) ...[
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Akun pengelola tidak dapat memesan. Logout di tab Profil untuk memesan sebagai mahasiswa.',
+                      style: TextStyle(fontSize: 12, color: AppTheme.danger),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   FilledButton(
-                    onPressed: cart.isSubmitting ||
+                    onPressed: isPengelola ||
+                            cart.isSubmitting ||
                             cart.selectedTableId.isEmpty ||
                             (cart.paymentMethod == OrderSummary.paymentQris &&
                                 !_qrisConfirmed)

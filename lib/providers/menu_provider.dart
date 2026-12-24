@@ -98,6 +98,18 @@ class MenuProvider extends ChangeNotifier {
   Future<bool> removeMenu(String id) =>
       _mutate(() => _repository.deleteMenu(id));
 
+  Future<String?> uploadImage({required List<int> bytes, required String filename}) async {
+    try {
+      return await _repository.uploadImage(bytes: bytes, filename: filename);
+    } on ApiException catch (error, stack) {
+      _rememberError('Upload gambar gagal: ${error.message}', error, stack);
+      return null;
+    } on Object catch (error, stack) {
+      _rememberError('Upload gambar gagal: $error', error, stack);
+      return null;
+    }
+  }
+
   Future<bool> _mutate(Future<void> Function() action) async {
     _errorMessage = null;
     try {

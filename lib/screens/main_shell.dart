@@ -1,11 +1,10 @@
 import 'package:kantinku/screens/cart_screen.dart';
 import 'package:kantinku/screens/catalog_screen.dart';
 import 'package:kantinku/screens/order_history_screen.dart';
-import 'package:kantinku/screens/profile_screen.dart';
 import 'package:kantinku/widgets/app_bottom_nav.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Satu Scaffold untuk 4 tab utama: pindah tab tanpa transisi & tanpa reset state.
+/// Satu Scaffold untuk 3 tab utama: pindah tab tanpa transisi & tanpa reset state.
 class MainShell extends StatefulWidget {
   final int initialIndex;
 
@@ -22,7 +21,6 @@ class _MainShellState extends State<MainShell> {
     CatalogScreen(),
     CartScreen(),
     OrderHistoryScreen(),
-    ProfileScreen(),
   ];
 
   @override

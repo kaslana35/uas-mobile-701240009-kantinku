@@ -75,4 +75,16 @@ class MenuRepository {
   Future<void> submitOrder(OrderSummary order) => remote.sendOrder(order);
 
   Future<List<OrderSummary>> getOrders() => remote.fetchOrders();
+
+  Future<OrderSummary> updateOrderStatus(String orderId, String orderStatus) =>
+      remote.updateOrderStatus(orderId, orderStatus);
+
+  Future<OrderSummary> updatePaymentStatus(String orderId, String paymentStatus) =>
+      remote.updatePaymentStatus(orderId, paymentStatus);
+
+  Future<OrderSummary> finishOrder(String orderId, String clientOrderId) =>
+      remote.finishOrder(orderId, clientOrderId);
+
+  Future<String> uploadImage({required List<int> bytes, required String filename}) =>
+      remote.uploadImage(bytes: bytes, filename: filename);
 }

@@ -1,6 +1,7 @@
 import 'package:kantinku/models/menu_item.dart';
 import 'package:kantinku/theme/app_theme.dart';
 import 'package:kantinku/utils/price_calculator.dart';
+import 'package:kantinku/widgets/menu_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Kartu menu di grid katalog.
@@ -25,7 +26,10 @@ class MenuCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AspectRatio(aspectRatio: 1.45, child: _buildImage()),
+            AspectRatio(
+              aspectRatio: 1.45,
+              child: MenuImage(source: menu.imageUrl, fit: BoxFit.cover),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(
@@ -86,22 +90,5 @@ class MenuCard extends StatelessWidget {
     );
   }
 
-  Widget _buildImage() {
-    final url = menu.imageUrl;
-    if (url == null || url.isEmpty) return _placeholder();
-    return Image.asset(
-      url,
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => _placeholder(),
-    );
-  }
 
-  Widget _placeholder() {
-    return Container(
-      color: AppTheme.terracotta,
-      child: const Center(
-        child: Icon(Icons.restaurant_rounded, color: Colors.white, size: 44),
-      ),
-    );
-  }
 }

@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/cart_item.dart';
@@ -12,6 +13,7 @@ import '../utils/price_calculator.dart';
 
 /// State keranjang lintas halaman. Semua angka dihitung PriceCalculator.
 class CartProvider extends ChangeNotifier {
+  static const String _localOrdersKey = 'kantinku_local_order_ids';
   final MenuRepository _repository;
 
   CartProvider(this._repository);
@@ -113,9 +115,72 @@ class CartProvider extends ChangeNotifier {
   }
 
   /// Memuat riwayat pesanan dari SQLite via repository.
+  Future<Set<String>> _localOrderIds() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getStringList(_localOrdersKey) ?? const <String>[];
+    return raw.toSet();
+  }
+
+  Future<void> _rememberLocalOrder(String orderId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final ids = (prefs.getStringList(_localOrdersKey) ?? <String>[]).toSet();
+    ids.add(orderId);
+    await prefs.setStringList(_localOrdersKey, ids.toList());
+  }
+
   Future<void> loadOrders() async {
-    _orders = await _repository.getOrders();
+    final all = await _repository.getOrders();
+    final localIds = await _localOrderIds();
+    _orders = all.where((o) => localIds.contains(o.id) || localIds.contains(o.clientOrderId)).toList();
     notifyListeners();
+  }
+
+  Future<bool> updateOrderStatus(String orderId, String orderStatus) async {
+    try {
+      final updated = await _repository.updateOrderStatus(orderId, orderStatus);
+      _orders = _orders.map((o) => o.id == orderId ? updated : o).toList();
+      _errorMessage = null;
+      notifyListeners();
+      return true;
+    } on ApiException catch (error, stack) {
+      developer.log('updateOrderStatus gagal: $error',
+          name: 'CartProvider', error: error, stackTrace: stack, level: 900);
+      _errorMessage = 'Gagal memperbarui status: ${error.message}';
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> markPaid(String orderId) async {
+    try {
+      final updated = await _repository.updatePaymentStatus(orderId, OrderSummary.statusTunaiLunas);
+      _orders = _orders.map((o) => o.id == orderId ? updated : o).toList();
+      _errorMessage = null;
+      notifyListeners();
+      return true;
+    } on ApiException catch (error, stack) {
+      developer.log('markPaid gagal: $error',
+          name: 'CartProvider', error: error, stackTrace: stack, level: 900);
+      _errorMessage = 'Gagal memperbarui pembayaran: ${error.message}';
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> finishOrder(OrderSummary order) async {
+    try {
+      final updated = await _repository.finishOrder(order.id, order.clientOrderId);
+      _orders = _orders.map((o) => o.id == order.id ? updated : o).toList();
+      _errorMessage = null;
+      notifyListeners();
+      return true;
+    } on ApiException catch (error, stack) {
+      developer.log('finishOrder gagal: $error',
+          name: 'CartProvider', error: error, stackTrace: stack, level: 900);
+      _errorMessage = 'Gagal menyelesaikan pesanan: ${error.message}';
+      notifyListeners();
+      return false;
+    }
   }
 
   void setPaymentMethod(String method) {
@@ -159,7 +224,10 @@ class CartProvider extends ChangeNotifier {
       );
 
       await _repository.submitOrder(order);
+      await _rememberLocalOrder(order.id);
+      await _rememberLocalOrder(order.clientOrderId);
       _lastOrder = order;
+      _orders = [order, ..._orders.where((o) => o.id != order.id)];
       _items.clear();
       _customerName = '';
       _selectedTableId = '';

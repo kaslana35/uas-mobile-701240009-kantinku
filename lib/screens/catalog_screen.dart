@@ -24,23 +24,14 @@ class CatalogScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Katalog Menu'),
-        actions: [
-          IconButton(
-            tooltip: 'Sinkronkan menu',
-            icon: const Icon(Icons.sync),
-            onPressed: menuProvider.isLoading
-                ? null
-                : () => menuProvider.refresh(),
-          ),
-        ],
       ),
       body: SafeArea(
         child: Column(
           children: [
             StatusBanner(
               isOffline: menuProvider.isOffline,
-              isSyncing: menuProvider.isLoading,
-              errorMessage: menuProvider.errorMessage,
+              isSyncing: menuProvider.isLoading && menuProvider.menus.isNotEmpty,
+              errorMessage: menuProvider.menus.isNotEmpty ? menuProvider.errorMessage : null,
               onSync: () => menuProvider.refresh(),
             ),
             Padding(
@@ -124,7 +115,7 @@ class CatalogScreen extends StatelessWidget {
             ? 'Belum ada menu'
             : 'Menu tidak ditemukan',
         subtitle: provider.allMenus.isEmpty
-            ? 'Sinkronkan dengan REST API atau coba lagi nanti.'
+            ? 'Tarik ke bawah untuk memuat ulang atau coba lagi nanti.'
             : 'Coba kata kunci, kategori, atau lapak lain.',
         onAction: () => provider.retry(),
       );

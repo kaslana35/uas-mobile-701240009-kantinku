@@ -1,5 +1,5 @@
 name: kantinku
-description: "KantinKu — Katalog Menu Kantin dengan REST API + SQLite (offline-first)."
+description: "KantinKu — Katalog menu kantin self-order dengan REST API, Provider, dan login pengelola."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -20,6 +20,8 @@ dependencies:
   # REST API persistence (Layer 2)
   http: ^1.2.0
   uuid: ^4.5.1
+  shared_preferences: ^2.2.0
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
