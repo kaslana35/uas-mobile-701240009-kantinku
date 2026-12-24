@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#b85c38" />
+  <link rel="icon" href="data:," />
+  <title>KantinKu Panel</title>
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/shell.css" />
+</head>
+<body>
+<header>
+  <div class="head-row">
+    <div class="head-left">
+      <h1>KantinKu</h1>
+    </div>
+    <nav id="tabs" class="hidden" aria-label="Fitur panel">
+      <button type="button" class="active" data-tab="revenue" aria-current="page">Pendapatan</button>
+      <button type="button" data-tab="orders">Pesanan</button>
+      <button type="button" data-tab="menus">Menu</button>
+      <button type="button" data-tab="tables">Meja</button>
+      <button type="button" data-tab="stalls" id="stallsTabBtn">Lapak</button>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <span id="who" class="head-username"></span>
+      <button type="button" id="logoutBtn">Logout</button>
+    </nav>
+    <button type="button" id="menuBtn" class="menu-btn hidden" aria-label="Buka menu panel"
+            aria-expanded="false" aria-controls="drawer"><span class="bars" aria-hidden="true"></span></button>
+  </div>
+</header>
+<div id="drawerBackdrop" aria-hidden="true"></div>
+<aside id="drawer" aria-label="Menu panel">
+  <div class="drawer-head">
+    <div class="drawer-title">
+      <strong>KantinKu</strong>
+      <span id="drawerUser" class="drawer-user"></span>
+    </div>
+    <button type="button" id="drawerCloseBtn" class="drawer-close" aria-label="Tutup menu panel">&times;</button>
+  </div>
+  <nav id="drawerTabs" aria-label="Fitur panel mobile">
+    <button type="button" class="active" data-tab="revenue" aria-current="page">Pendapatan</button>
+    <button type="button" data-tab="orders">Pesanan</button>
+    <button type="button" data-tab="menus">Menu</button>
+    <button type="button" data-tab="tables">Meja</button>
+    <button type="button" data-tab="stalls" id="drawerStallsBtn">Lapak</button>
+    <span class="drawer-sep" aria-hidden="true"></span>
+    <button type="button" id="drawerLogoutBtn" class="logout">Logout</button>
+  </nav>
+</aside>
+<main id="view"></main>
+<footer>KantinKu, panel pengelola admin dan pemilik lapak</footer>
+<div id="toast" class="hidden" role="status" aria-live="polite"></div>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

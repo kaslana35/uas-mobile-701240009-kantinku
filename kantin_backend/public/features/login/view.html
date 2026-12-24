@@ -1,0 +1,30 @@
+<div class="login-wrap">
+  <section class="card login-card" aria-labelledby="loginTitle">
+    <h2 id="loginTitle">Masuk Panel</h2>
+    <p class="muted">Kelola pesanan, menu, meja, dan lapak kantin.</p>
+    <form id="loginForm" class="login-form" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" placeholder="Masukkan username" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required />
+          <button type="button" id="togglePassword" class="toggle-pw" aria-label="Tampilkan password" aria-pressed="false">Tampilkan</button>
+        </div>
+      </div>
+      <p id="loginError" class="error" role="alert"></p>
+      <button type="submit" id="loginBtn" class="login-submit">Masuk</button>
+    </form>
+    <div class="demo-accounts">
+      <p class="muted">Akun uji, klik untuk mengisi</p>
+      <div class="account-list">
+        <button type="button" class="account-chip" data-username="admin" data-password="admin123">Admin Kantin</button>
+        <button type="button" class="account-chip" data-username="bu_sari" data-password="lapak123">Bu Sari</button>
+        <button type="button" class="account-chip" data-username="pak_budi" data-password="lapak123">Pak Budi</button>
+      </div>
+      <p class="muted" style="margin:12px 0 0">Belum punya lapak? <button type="button" class="link-btn" data-action="go-register">Daftar</button></p>
+    </div>
+  </section>
+</div>

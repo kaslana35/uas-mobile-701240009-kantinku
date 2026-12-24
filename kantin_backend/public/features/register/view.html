@@ -1,0 +1,32 @@
+<div class="login-wrap">
+  <section class="card login-card" aria-labelledby="registerTitle">
+    <h2 id="registerTitle">Daftar Pemilik Lapak</h2>
+    <p class="muted">Buat akun dan lapak baru untuk mengelola menu, pesanan, dan pendapatan.</p>
+    <form id="registerForm" class="login-form" novalidate>
+      <div class="field">
+        <label for="rName">Nama Pemilik</label>
+        <input id="rName" name="displayName" placeholder="Nama pemilik" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for="rUsername">Username</label>
+        <input id="rUsername" name="username" placeholder="3-32 karakter" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="rPassword">Password</label>
+        <div class="password-wrap">
+          <input id="rPassword" name="password" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password" required />
+          <button type="button" id="rTogglePassword" class="toggle-pw" aria-label="Tampilkan password" aria-pressed="false">Tampilkan</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="rStall">Nama Lapak</label>
+        <input id="rStall" name="stallName" placeholder="Contoh: Lapak Bu Sari" required />
+      </div>
+      <p id="registerError" class="error" role="alert"></p>
+      <button type="submit" id="registerBtn" class="login-submit">Buat Akun</button>
+    </form>
+    <div class="demo-accounts">
+      <button type="button" id="backToLoginBtn" class="account-chip">Kembali ke Login</button>
+    </div>
+  </section>
+</div>

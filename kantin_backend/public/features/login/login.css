@@ -1,0 +1,39 @@
+.login-wrap{
+  min-height:calc(100vh - 160px);display:flex;align-items:flex-start;justify-content:center;
+  padding:min(8vh,72px) 12px 24px;
+}
+.login-card{width:100%;max-width:400px;margin:0;padding:22px}
+.login-form{display:flex;flex-direction:column;gap:12px}
+.login-form .field{display:flex;flex-direction:column}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:88px}
+.toggle-pw{
+  position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  min-height:32px;padding:4px 8px;font-size:12px;font-weight:500;
+  background:transparent;color:var(--brand-dark);border-color:transparent;
+}
+.toggle-pw:hover{background:#f3ece2}
+.login-submit{width:100%;min-height:36px;margin-top:2px}
+.demo-accounts{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.demo-accounts .muted{margin-bottom:8px}
+.account-list{display:flex;gap:6px;flex-wrap:wrap}
+.account-chip{
+  background:#f3ece2;color:var(--cocoa);border-color:#d8cfc6;
+  font-size:12px;font-weight:500;min-height:32px;padding:4px 10px;
+}
+.account-chip:hover{background:#e9dfd1}
+.link-btn{
+  padding:2px 4px;min-height:28px;font-size:13px;font-weight:600;
+  background:transparent;color:var(--brand-dark);border-color:transparent;
+  text-decoration:underline;text-underline-offset:2px;
+}
+.link-btn:hover{background:#f3ece2}
+@media (max-width:720px){
+  .login-wrap{padding:24px 10px}
+  .login-card{padding:16px}
+  .login-submit,.account-chip,.link-btn{position:relative;min-height:36px}
+  .toggle-pw{min-height:36px}
+  .login-submit::after,.account-chip::after,.toggle-pw::after,.link-btn::after{
+    content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%);
+  }
+}

@@ -1,0 +1,84 @@
+header{
+  background:var(--brand);color:#fff;position:sticky;top:0;z-index:20;
+  padding:0 clamp(12px,3vw,24px);box-shadow:0 1px 4px rgba(74,52,40,.18);
+}
+.head-row{
+  display:flex;align-items:center;gap:14px;
+  max-width:1200px;margin:0 auto;min-height:54px;
+}
+.head-left{display:flex;align-items:center;flex:0 0 auto;min-width:0}
+h1{font-size:16px;font-weight:700;margin:0;white-space:nowrap}
+.head-username{
+  font-size:13px;font-weight:600;color:#fff;white-space:nowrap;
+  max-width:140px;overflow:hidden;text-overflow:ellipsis;margin:0 2px 0 4px;
+}
+nav{display:flex;gap:4px;align-items:center;margin-left:auto}
+nav button{
+  min-height:32px;padding:6px 10px;font-size:13px;font-weight:500;
+  border-radius:var(--radius-ctrl);border:1px solid transparent;
+  background:transparent;color:#fff;white-space:nowrap;
+}
+nav button:hover{background:rgba(255,255,255,.14)}
+nav button.active{background:var(--cream);color:var(--brand-dark);font-weight:700}
+.nav-sep{width:1px;height:20px;background:rgba(255,255,255,.35);margin:0 6px}
+#logoutBtn{border-color:rgba(255,255,255,.45)}
+.menu-btn,#drawerBackdrop,#drawer{display:none}
+@media (max-width:720px){
+  .head-row{gap:10px;min-height:52px}
+  .head-left{flex:1 1 auto}
+  h1{font-size:15px}
+  #tabs{display:none!important}
+  .menu-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0}
+  .bars{display:inline-block;width:16px;height:12px;border-top:2px solid #fff;border-bottom:2px solid #fff;position:relative}
+  .bars::after{content:"";position:absolute;left:0;right:0;top:5px;border-top:2px solid #fff}
+  #drawerBackdrop{
+    display:block;position:fixed;inset:0;background:rgba(74,52,40,.45);z-index:30;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity 140ms ease-in, visibility 140ms ease-in;
+  }
+  #drawerBackdrop.open{
+    opacity:1;visibility:visible;pointer-events:auto;
+    transition:opacity 200ms ease-out, visibility 200ms ease-out;
+  }
+  #drawer{
+    display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;
+    width:min(280px,85vw);background:var(--surface);border-left:1px solid var(--line);
+    box-shadow:-4px 0 18px rgba(74,52,40,.2);z-index:40;
+    transform:translateX(100%);visibility:hidden;pointer-events:none;
+    transition:transform 140ms ease-in, visibility 140ms ease-in;
+  }
+  #drawer.open{
+    transform:translateX(0);visibility:visible;pointer-events:auto;
+    transition:transform 200ms ease-out;
+  }
+  .drawer-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:12px 16px;border-bottom:1px solid var(--line);
+  }
+  .drawer-title{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+  .drawer-title strong{font-size:16px;font-weight:700}
+  .drawer-user{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .drawer-close{
+    flex:0 0 auto;width:44px;height:44px;padding:0;min-height:44px;
+    background:transparent;color:var(--cocoa);border:1px solid transparent;
+    font-size:22px;line-height:1;display:inline-flex;align-items:center;justify-content:center;
+  }
+  .drawer-close:hover{background:#f3ece2}
+  #drawerTabs{
+    display:flex;flex-direction:column;gap:2px;flex:1 1 auto;
+    margin-left:0;align-items:stretch;
+    padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+  }
+  #drawerTabs button{
+    width:100%;text-align:left;min-height:44px;padding:10px 8px;
+    background:transparent;color:var(--cocoa);border:1px solid transparent;
+    font-size:15px;font-weight:500;border-radius:var(--radius-ctrl);
+    transition:background-color 120ms ease-out, color 120ms ease-out;
+  }
+  #drawerTabs button:hover{background:#f3ece2}
+  #drawerTabs button.active{background:#f6e3d0;color:var(--brand-dark);font-weight:700}
+  #drawerTabs button.logout{color:var(--danger)}
+  #drawerTabs button.logout:hover{background:#fbeceb}
+  #drawerTabs button:focus-visible{outline-offset:-2px}
+  .drawer-sep{border-top:1px solid var(--line);margin:10px -8px}
+}

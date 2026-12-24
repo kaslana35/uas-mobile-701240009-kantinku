@@ -1,0 +1,19 @@
+<section class="card" aria-label="Form Menu">
+  <h2 id="menuFormTitle">Tambah Menu</h2>
+  <input id="mId" type="hidden" />
+  <div class="form-grid">
+    <div><label for="mName">Nama</label><input id="mName" /></div>
+    <div><label for="mCat">Kategori</label><select id="mCat"><option>Makanan</option><option>Minuman</option><option>Snack</option></select></div>
+    <div><label for="mPrice">Harga (Rp)</label><input id="mPrice" type="number" min="0" /></div>
+    <div><label for="mStall">Stall ID</label><input id="mStall" placeholder="S-001" /></div>
+    <div><label for="mAvail">Tersedia</label><select id="mAvail"><option value="1">Ya</option><option value="0">Habis</option></select></div>
+    <div><label for="mImageFile">Foto Menu (PNG/JPG)</label><input id="mImageFile" type="file" accept="image/png,image/jpeg,image/webp" /></div>
+    <div class="form-actions">
+      <button id="uploadBtn" class="secondary" type="button">Upload Foto</button>
+      <button id="saveMenuBtn" type="button">Simpan Menu</button>
+      <button id="cancelMenuBtn" class="secondary" type="button">Batal</button>
+    </div>
+  </div>
+  <input id="mImage" type="hidden" />
+  <p class="muted" id="uploadInfo" style="margin-top:10px">Pilih foto lalu klik Upload Foto. Kosongkan foto jika tidak ingin mengubah gambar saat edit.</p>
+</section>
