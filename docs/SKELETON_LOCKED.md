@@ -8,6 +8,26 @@
 
 ## Layer 1 — Models & Utils
 
+### `lib/models/auth_user.dart` (v7 — login pengelola)
+```dart
+class AuthUser {
+  static const String roleAdmin = 'admin';
+  static const String rolePemilikLapak = 'pemilik_lapak';
+  final String token;
+  final String role;
+  final String displayName;
+  final String stallId;
+
+  bool get isAdmin;
+  bool get isPemilikLapak;
+  bool get canManageMenu;
+  bool get canManageStalls;
+
+  factory AuthUser.fromJson(Map<String, dynamic> json);
+  Map<String, dynamic> toJson();
+}
+```
+
 ### `lib/models/menu_item.dart`
 ```dart
 class MenuItem {
@@ -115,6 +135,8 @@ class RemoteApiService {
   static List<String> parseUrls(String raw);
   static List<String> get configuredBaseUrls; // KANTINKU_API_BASE_URLS -> ...
 
+  String? authToken;
+  Future<AuthUser> login(String username, String password);
   Future<List<MenuItem>> fetchMenus();
   Future<List<Stall>> fetchStalls();
   Future<List<OrderSummary>> fetchOrders();
@@ -152,6 +174,21 @@ class MenuRepository {
 ---
 
 ## Layer 3 — Providers
+
+### `lib/providers/auth_provider.dart` (v7)
+```dart
+class AuthProvider extends ChangeNotifier {
+  AuthProvider(this._remote);
+  AuthUser? get user;
+  bool get isLoggedIn;
+  bool get isLoading;
+  String? get errorMessage;
+
+  Future<void> restore();  // SharedPreferences
+  Future<bool> login(String username, String password);
+  Future<void> logout();
+}
+```
 
 ### `lib/providers/stall_provider.dart`
 ```dart
@@ -222,49 +259,51 @@ class CartProvider extends ChangeNotifier {
 
 ---
 
-## Layer 4 — Routes & Screens
+## Layer 4 — Routes & Screens (Flutter)
 
 | Route | Widget | Peran |
 |---|---|---|
-| `/` | `CatalogScreen` | Pembeli — katalog, search, filter kategori & lapak, banner online/offline, tombol Sync |
-| `/menu` | `MenuDetailScreen` | Pembeli — argumen `MenuItem`; stok habis, rating/ulasan, catatan, sticky bar |
-| `/cart` | `CartScreen` | Pembeli — keranjang + metode pembayaran |
-| `/order-summary` | `OrderSummaryScreen` | Pembeli — argumen `OrderSummary`; struk & status sync |
-| `/orders` | `OrderHistoryScreen` | Pembeli — riwayat dari SQLite |
-| `/profile` | `ProfileScreen` | Profil + pintu masuk mode pengelola |
-| `/manage-menu` | `ManageMenuScreen` | Pengelola — CRUD menu + validasi + dialog hapus |
-| `/manage-stalls` | `ManageStallScreen` | Pengelola — CRUD lapak + validasi + dialog hapus |
+| `/` | `MainShell(initialIndex: 0)` → `CatalogScreen` | Mahasiswa: katalog, search, filter kategori & lapak, pull-to-refresh, error + Coba Lagi |
+| `/menu` | `MenuDetailScreen` | Argumen `MenuItem`: stok habis, rating/ulasan, jumlah, **Permintaan untuk pemilik (opsional)** |
+| `/cart` | `MainShell(initialIndex: 1)` → `CartScreen` | Keranjang, pilih meja kosong + metode pembayaran (`tunai`/`qris`) |
+| `/order-summary` | `OrderSummaryScreen` | Argumen `OrderSummary`: pill `orderStatus`, info pembayaran, daftar item, nomor meja |
+| `/orders` | `MainShell(initialIndex: 2)` → `OrderHistoryScreen` | Riwayat pesanan perangkat ini, chip status, tombol **Selesai Makan** |
 
-`lib/widgets/app_bottom_nav.dart` — `BottomNavigationBar` 4 tab: **Menu** (`/`), **Keranjang** (`/cart`), **Riwayat** (`/orders`), **Profil** (`/profile`). Halaman Detail/Struk adalah sub-page tanpa bottom nav. Mode Pengelola diakses dari Profil.
+`lib/widgets/app_bottom_nav.dart` — `BottomNavigationBar` 3 tab: **Menu** (`/`), **Keranjang** (`/cart`), **Riwayat** (`/orders`). Tab **Profil** dan route `/login`, `/manage-menu`, `/manage-stalls` dihapus dari app; pengelolaan dipindah ke web panel `kantin_backend/public/`.
 
 ---
 
-## Kontrak REST API (json-server)
+## Kontrak REST API (Express + `node:sqlite`)
 
-Base URL: `String.fromEnvironment('KANTINKU_API_BASE_URL', defaultValue: 'http://10.0.2.2:3001')`
+Base URL: `String.fromEnvironment('KANTINKU_API_BASE_URLS')` (dipisah koma, dicoba berurutan; fallback `127.0.0.1`, `localhost`, `10.0.2.2`). Timeout 3 detik per kandidat. Sukses = HTTP 200/201; gagal jaringan → state error + **Coba Lagi** (REST-only, tanpa cache offline).
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| `GET` | `/menus` | Sync katalog |
-| `GET` | `/stalls` | Sync daftar lapak |
-| `GET` | `/orders` | Riwayat (opsional) |
-| `POST` | `/menus` | Tambah menu |
-| `PUT` | `/menus/:id` | Ubah menu |
-| `DELETE` | `/menus/:id` | Hapus menu |
-| `POST` | `/stalls` | Tambah lapak |
-| `PUT` | `/stalls/:id` | Ubah lapak |
-| `DELETE` | `/stalls/:id` | Hapus lapak |
-| `POST` | `/orders` | Kirim pesanan + `items[]` |
+| Method | Endpoint | Otorisasi | Fungsi |
+|---|---|---|---|
+| `POST` | `/login` | Publik | `{username, password}` → `{token, username, role, displayName, stallId}` (verifikasi hash `scrypt`) |
+| `POST` | `/register` | Publik | Daftar Pemilik Lapak + buat lapak baru → token (role dipaksa `pemilik_lapak`) |
+| `GET` | `/menus`, `/stalls`, `/orders`, `/tables` | Publik | Baca data |
+| `GET` | `/reports/revenue` | Admin / Pemilik Lapak | Pendapatan lunas/belum lunas per lapak |
+| `POST` | `/orders` | Publik (Mahasiswa) | Kirim pesanan + `items[]` (termasuk `note`) + `clientOrderId` anti-duplikat |
+| `POST` | `/orders/:id/finish` | Publik (`clientOrderId` cocok) | Set `Selesai` + bebaskan meja |
+| `PUT`, `PATCH` | `/orders/:id` | Admin / Pemilik Lapak | Update `orderStatus` atau `paymentStatus` |
+| `POST` | `/upload` | Bearer token | Upload foto menu PNG/JPG/WEBP (maks 5 MB) → `{url}` |
+| `POST`, `PUT`, `DELETE` | `/menus`, `/menus/:id` | Bearer token | Admin: semua; Pemilik Lapak: `stallId` sendiri |
+| `POST`, `PUT`, `DELETE` | `/stalls`, `/stalls/:id` | Bearer token | Admin: semua; Pemilik Lapak: `PUT` profil sendiri |
+| `PUT`, `PATCH` | `/tables/:id` | Publik (`isOccupied` saja) / Admin (semua) | Occupancy checkout & kelola meja |
 
-Timeout 3 detik per kandidat URL. Sukses = HTTP 200/201; gagal jaringan → state error + tombol Coba Lagi.
+`401` bila tanpa token / sesi berakhir (24 jam), `403` di luar wewenang, `400` untuk validasi input (nama wajib, harga ≥ 0, `imageUrl` http(s) atau `/uploads/...`, username unik, password 6–128 karakter).
 
-## Penyimpanan (REST-only)
+## Penyimpanan (SQLite permanen)
 
-Tidak ada tabel SQLite. Penyimpanan permanen memakai endpoint `json-server`:
+File `kantin_backend/db.sqlite` (WAL). Tabel: `stalls`, `menus`, `tables`, `users`, `orders`. Index: `orders(clientOrderId)`, `orders(orderStatus, createdAt)`, `menus(stallId)`.
 
-| Endpoint | Koleksi |
+| Tabel | Kolom utama |
 |---|---|
-| `/stalls` | `id, name, ownerName, location, isAvailable, isSynced, updatedAt` |
-| `/menus` | `id, name, category, stallId, price, description, imageUrl, rating, reviewCount, reviewPreview1, reviewPreview2, isAvailable, isSynced, updatedAt` |
-| `/orders` | `id, clientOrderId, customerName, totalItems, totalPrice, paymentMethod, paymentStatus, isSynced, createdAt, items[]` |
+| `orders` | `id, clientOrderId, tableId, customerName, totalItems, totalPrice, paymentMethod, paymentStatus, orderStatus, isSynced, createdAt, items[]` |
+| `users` | `id, username, password (scrypt$salt$hash), role, displayName, stallId` |
 
+Status pesanan: `Diterima → Diproses → Siap Diambil → Selesai` (atau `Dibatalkan`). Auto-selesai 45 menit saat data order diakses, meja ikut dibebaskan.
+
+## Web panel pengelola
+
+`kantin_backend/public/` dilayani Express di `/` (modular per fitur: `features/login`, `register`, `revenue`, `orders`, `menus` + `menu-form`, `tables`, `stalls` + `stall-form`). Header desktop menampilkan fitur + username + Logout; mobile memakai drawer dengan animasi & focus trap. Aset statis memakai `Cache-Control: no-cache` + ETag.

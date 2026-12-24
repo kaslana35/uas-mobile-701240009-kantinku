@@ -1,162 +1,166 @@
 # KantinKu
 
-Aplikasi katalog menu kantin berbasis **Flutter 3.x / Dart 3.x (Material 3)** dengan arsitektur **REST API** dan state management **Provider**. Tidak memakai Firebase dan tidak memakai login.
+Aplikasi katalog menu kantin **self-order** berbasis **Flutter 3.x / Dart 3.x (Material 3)** dengan arsitektur **REST-only** ke backend **Node.js + Express + SQLite**, state management **Provider**, dan web panel untuk **Admin Kantin** serta **Pemilik Lapak**. Tidak memakai Firebase.
 
-**NIM:** 701240009 · **Repo:** `uas-mobile-701240009-kantinku`
+**NIM:** 701240009 · **Repo:** `https://github.com/kaslana35/uas-mobile-701240009-kantinku.git`
 
 ## Status pengerjaan
 
 | Fase | Tanggal | Status |
 |---|---|---|
-| 0 — Setup proyek, API mock, tema, aset | 12 Des 2026 | ✅ Selesai |
-| 1 — Model & `PriceCalculator` + unit test | 13 Des 2026 | ✅ Selesai |
-| 2 — SQLite, REST API, repository hybrid, `StallProvider`, `MenuProvider` & `CartProvider` | 14–20 Des 2026 | ✅ Selesai |
-| 3 — 5 layar + bottom nav + CRUD menu & lapak | 15–17 Des 2026 | ✅ Selesai |
-| 4 — Uji, APK release, README, laporan | 16 Des 2026 | ⏳ |
+| 0 — Setup proyek, tema, aset | 12 Des 2026 | ✅ |
+| 1 — Model & `PriceCalculator` + unit test | 13 Des 2026 | ✅ |
+| 2 — REST API, repository, Provider, multi-URL fallback | 14–20 Des 2026 | ✅ |
+| 3 — Bottom nav 3 tab, checkout, meja, status pesanan | 15–23 Des 2026 | ✅ |
+| 4 — Backend Express + SQLite, login/register, hashing, web panel | 23–24 Des 2026 | ✅ |
+| 5 — APK release, GitHub Releases, screenshot, video, laporan PDF | 24 Des 2026 | ⏳ |
 
-Kontrak kerangka terkunci di [`docs/SKELETON_LOCKED.md`](docs/SKELETON_LOCKED.md).
+Kontrak teknis terkunci di [`docs/SKELETON_LOCKED.md`](docs/SKELETON_LOCKED.md).
 
-## Menjalankan aplikasi
+## Arsitektur singkat
+
+```
+Flutter (3 tab: Menu, Keranjang, Riwayat)  --REST-->  Express + SQLite (kantin_backend/)
+Mahasiswa: tanpa login, langsung pesan                 Web panel (/): login Admin & Pemilik Lapak
+```
+
+- **Mahasiswa** memakai aplikasi Flutter tanpa login: lihat katalog, filter lapak/kategori, pilih meja kosong, pilih pembayaran (`tunai` / `qris`), isi **Permintaan untuk pemilik (opsional)**, checkout, lihat status di Riwayat, dan tekan **Selesai Makan** bila selesai.
+- **Admin Kantin / Pemilik Lapak** mengelola lewat **web panel** di `http://localhost:3001/`: login/daftar, pendapatan, pesanan (ubah status & tandai lunas tunai), CRUD menu + upload foto, kelola meja, dan CRUD lapak.
+- **Penyimpanan permanen** ada di SQLite (`kantin_backend/db.sqlite`). Tidak ada cache offline; bila koneksi gagal tampil error + **Coba Lagi**.
+- Riwayat di app difilter ke pesanan yang dibuat dari perangkat itu (`clientOrderId` disimpan lokal), sehingga mahasiswa tidak melihat pesanan orang lain.
+
+## Menjalankan aplikasi & backend
 
 ```bash
+# 1. Backend (default)
+cd kantin_backend
+npm install
+npm start
+# API + web panel: http://localhost:3001/
+# Otomatis memasang adb reverse tcp:3001 tcp:3001 bila HP tersambung USB
+
+# 2. Flutter
+cd ..
 flutter pub get
 flutter run
 ```
 
-Untuk build awal:
+Verifikasi sebelum rilis:
 
 ```bash
 flutter analyze
 flutter test
-flutter build apk --debug
 ```
 
-## Menjalankan mock REST API
+Seed otomatis dimuat ke `db.sqlite` saat pertama jalan: **3 lapak**, **8 menu**, **6 meja**, **3 akun uji**, dan contoh pesanan (termasuk satu dengan permintaan `less sugar`). Foto upload tersimpan di `kantin_backend/uploads/`.
 
-Backend memakai [`json-server`](https://github.com/typicode/json-server) lokal. Butuh Node.js ≥ 22.12.
+### Akun uji & registrasi
 
-```bash
-cd mock-api
-npm install
-npm start
-# API berjalan di http://localhost:3001
-# Otomatis memasang adb reverse tcp:3001 tcp:3001 bila HP tersambung USB
-```
+| Peran | Username | Password | Wewenang (web panel) |
+|---|---|---|---|
+| Admin Kantin | `admin` | `admin123` | Semua menu, lapak, meja, pesanan, pendapatan |
+| Pemilik Lapak Bu Sari | `bu_sari` | `lapak123` | Menu, status pesanan, pendapatan hanya `S-001` |
+| Pemilik Lapak Pak Budi | `pak_budi` | `lapak123` | Menu, status pesanan, pendapatan hanya `S-002` |
 
-Seed data ada di `mock-api/db.json` (5 menu: 3 Makanan, 1 Minuman, 1 Snack).
+Tombol **Daftar** di halaman login panel membuat akun **Pemilik Lapak** baru + lapak baru otomatis (`POST /register`), lalu langsung masuk. Password disimpan sebagai hash `scrypt` + salt per user; token Bearer di memori server berlaku 24 jam.
 
-Terminal sekarang menampilkan **log setiap request**, misalnya:
+### Base URL, LAN, USB, dan Cloudflare Tunnel
 
-```
-[08.36.13] GET    /menus 200 17ms
-[08.36.40] POST   /orders 201 5ms
-[08.36.40] DELETE /orders/AGVhVQ-ODeY 200 3ms
-```
-
-Status hijau = 2xx, merah = 4xx/5xx. Ini memudahkan verifikasi bahwa aplikasi benar-benar menghubungi REST API.
-
-### Base URL & konektivitas (LAN / USB)
-
-Flutter membaca base URL dari environment variable **saat `flutter run`/build**.
-
-Dukung **USB + Wi-Fi sekaligus** dengan `KANTINKU_API_BASE_URLS` (dipisah koma):
+Flutter membaca base URL saat `flutter run`/`build` lewat `KANTINKU_API_BASE_URLS` (dipisah koma, dicoba berurutan):
 
 ```bash
 flutter clean
-flutter run --release -d nvgeir459hucmz45 \
-  --dart-define=KANTINKU_API_BASE_URLS=http://127.0.0.1:3001,http://192.168.1.10:3001
+flutter run --release -d <device-id> \
+  --dart-define=KANTINKU_API_BASE_URLS=http://127.0.0.1:3001,http://192.168.1.9:3001
 ```
 
-- `http://127.0.0.1:3001` → jalur USB (`npm start` otomatis memasang `adb reverse`)
-- `http://192.168.1.10:3001` → jalur Wi-Fi LAN (cek IP PC dengan `ipconfig`)
+- `http://127.0.0.1:3001` → USB (`npm start` memasang `adb reverse`)
+- `http://192.168.1.9:3001` → Wi-Fi LAN (cek IP PC dengan `ipconfig`)
+- Tanpa `--dart-define`, mencoba `127.0.0.1`, `localhost`, dan `10.0.2.2`.
 
-Aplikasi mencoba kandidat berurutan; yang pertama sukses dipakai. Cabut kabel → kandidat USB gagal cepat, lalu Wi-Fi dipakai.
+Untuk akses dari luar jaringan saat demo, jalankan quick tunnel setelah `npm start`:
 
-Kompatibilitas lama tetap ada:
-
-```bash
-# Satu alamat saja
-flutter run --dart-define=KANTINKU_API_BASE_URL=http://10.0.2.2:3001
+```cmd
+D:\FlyEnv-Data\env\cloudflared\cloudflared.exe tunnel --url http://localhost:3001
 ```
 
-Tanpa `--dart-define`, aplikasi mencoba otomatis:
-
-```
-http://127.0.0.1:3001  →  http://localhost:3001  →  http://10.0.2.2:3001
-```
-
-Timeout 3 detik per alamat; alamat yang berhasil dipakai tercatat di `RemoteApiService.activeBaseUrl`. Jadi **LAN dan USB bisa dipakai bergantian tanpa rebuild**, selama kedua alamat dimasukkan di `KANTINKU_API_BASE_URLS`. Kalau IP PC berubah karena DHCP, ubah angka IP di perintah lalu build ulang.
-
-Setelah firewall dibuka, URL LAN bekerja **baik dengan kabel USB terpasang maupun tidak**. `adb reverse` dipakai sebagai cadangan bila Wi-Fi tidak tersedia.
+Lalu build ulang APK dengan URL tunnel yang muncul sebagai kandidat pertama. URL quick tunnel berubah setiap dijalankan.
 
 #### Izin firewall Windows (sekali, PowerShell Administrator)
 
 ```powershell
-Set-NetConnectionProfile -Name "Bayu" -NetworkCategory Private
-netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound
-New-NetFirewallRule -DisplayName "KantinKu Mock API 3001" -Direction Inbound -Protocol TCP -LocalPort 3001 -Action Allow -Profile Any
+New-NetFirewallRule -DisplayName "KantinKu Backend 3001" -Direction Inbound -Protocol TCP -LocalPort 3001 -Action Allow -Profile Any
 ```
-
-> Penting: `BlockInboundAlways` menolak semua koneksi masuk meskipun aturan `Allow` sudah ada. Pastikan berubah menjadi `BlockInbound,AllowOutbound`.
-
-Verifikasi dari HP:
-
-```bash
-adb shell "nc -z -w 2 192.168.1.6 3001 && echo OPEN"
-```
-
-Default bila `--dart-define` tidak di-set: `http://10.0.2.2:3001` (khusus emulator). Koneksi gagal tidak membuat aplikasi crash — data tetap dibaca dari cache SQLite dan banner **Mode Offline (Cache)** ditampilkan.
-
-Catatan: `json-server` v1 beta tidak menyediakan log per-request lewat CLI, jadi `mock-api/server.js` membungkus handler-nya untuk mencetak log. Cukup lihat terminal tempat `npm start` dijalankan — atau cek perubahan `mock-api/db.json` setelah memesan.
 
 ## Endpoint
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| `GET` | `/menus` | Sync daftar menu |
-| `POST` | `/menus` | Tambah menu |
-| `PUT` | `/menus/:id` | Ubah menu |
-| `DELETE` | `/menus/:id` | Hapus menu |
-| `POST` | `/orders` | Kirim pesanan beserta `items[]` |
+| Method | Endpoint | Otorisasi | Fungsi |
+|---|---|---|---|
+| `POST` | `/login` | Publik | Verifikasi `username`/`password` (`scrypt`) → `{token, username, role, displayName, stallId}` |
+| `POST` | `/register` | Publik | Daftar Pemilik Lapak + buat lapak baru otomatis → token |
+| `GET` | `/stalls`, `/menus`, `/orders`, `/tables` | Publik | Baca data |
+| `GET` | `/reports/revenue` | Admin / Pemilik Lapak | Pendapatan lunas/belum lunas per lapak dari item order non-batal |
+| `POST` | `/orders` | Publik (Mahasiswa) | Kirim pesanan + `items[]` (termasuk `note` permintaan) + `clientOrderId` anti-duplikat |
+| `POST` | `/orders/:id/finish` | Publik (`clientOrderId` cocok) | Tandai pesanan selesai + bebaskan meja |
+| `PUT`/`PATCH` | `/orders/:id` | Admin / Pemilik Lapak | Update `orderStatus` (`Diterima/Diproses/Siap Diambil/Selesai/Dibatalkan`) atau `paymentStatus` |
+| `POST` | `/upload` | Bearer token | Upload foto menu (PNG/JPG/WEBP, maks 5 MB) → `{url}` |
+| `POST`/`PUT`/`DELETE` | `/menus` | Bearer token | Admin: semua menu; Pemilik Lapak: hanya `stallId` miliknya |
+| `POST`/`PUT`/`DELETE` | `/stalls` | Bearer token | Admin: semua lapak; Pemilik Lapak: hanya `PUT` profil lapaknya |
+| `PUT`/`PATCH` | `/tables/:id` | Publik (`isOccupied` saja) / Admin (semua field) | Tandai meja kosong/terisi saat checkout, kelola penuh oleh admin |
+
+Respons `401` bila tanpa token atau sesi berakhir, `403` bila di luar wewenang, `400` untuk validasi input.
+
+## Alur status pesanan
+
+`Diterima` → `Diproses` → `Siap Diambil` → `Selesai` (atau `Dibatalkan`).
+
+- Pesanan baru otomatis `Diterima`; `paymentStatus` = `Menunggu Pembayaran di Kantin` (tunai) atau `Lunas (QRIS)`.
+- Admin/Pemilik Lapak mengubah status & menandai lunas tunai lewat web panel; Pemilik Lapak hanya untuk pesanan yang memuat menu lapaknya.
+- Mahasiswa melihat status di Riwayat dan dapat menekan **Selesai Makan** untuk menyelesaikan lebih awal.
+- Pesanan aktif yang lewat **45 menit** otomatis jadi `Selesai` dan meja dibebaskan saat data order diakses.
+- Field **Permintaan untuk pemilik** (`note` per item) tidak mengubah harga/status, hanya diteruskan ke panel sebagai `Permintaan: <isi>`.
 
 ## Struktur folder
 
 ```
 lib/
-  main.dart              entry point + route table
+  main.dart              entry point + MultiProvider + 5 route
   theme/                 palet terracotta–cream
-  models/                MenuItem, CartItem, OrderSummary
+  models/                AuthUser, MenuItem, Stall, CartItem, OrderSummary, DiningTable
   utils/                 PriceCalculator (Dart murni)
-  services/              RemoteApiService
-  repositories/          MenuRepository (hybrid fallback)
-  providers/             StallProvider, MenuProvider, CartProvider
-  widgets/               AppBottomNav dan komponen reusable
-  screens/               6 halaman
-mock-api/                json-server + db.json
-assets/images/           foto menu & QRIS statis
+  services/              RemoteApiService (REST + multi-URL + auth header + upload)
+  repositories/          MenuRepository (REST-only)
+  providers/             AuthProvider, StallProvider, MenuProvider, CartProvider, TableProvider
+  widgets/               AppBottomNav, MenuCard, MenuImage, StatusBanner, EmptyState, QrisPanel
+  screens/               MainShell, CatalogScreen, MenuDetailScreen, CartScreen,
+                         OrderSummaryScreen, OrderHistoryScreen (+ layar lama tak ter-route)
+kantin_backend/          Express + node:sqlite + multer + CORS
+  server.js, seed.json, package.json
+  public/                web panel: index.html, css/, js/, features/* (per fitur)
+assets/images/           ilustrasi menu + qris.png
 docs/                    kontrak & artefak perencanaan
-screenshots/             bukti 5 layar utama (Hari 5)
+screenshots/             bukti layar utama
+KantinKu_701240009_v1.0.0.apk   APK release (diunggah ke GitHub Releases v1.0.0)
 ```
 
 ## Screenshot
 
-| Katalog (online) | Katalog (filter lapak) | Keranjang |
+| Katalog | Filter lapak | Keranjang |
 |---|---|---|
 | ![Katalog](screenshots/01_katalog_online.png) | ![Filter lapak](screenshots/05_katalog_lapak.png) | ![Keranjang](screenshots/03_keranjang.png) |
 
-| Mode offline | Katalog tersinkron |
+| Ringkasan pesanan | Riwayat pesanan |
 |---|---|
-| ![Offline](screenshots/04_mode_offline.png) | ![Sinkron](screenshots/02_katalog_tersinkron.png) |
+| ![Ringkasan](screenshots/02_katalog_tersinkron.png) | ![Riwayat](screenshots/04_mode_offline.png) |
 
 ## Laporan
 
-Laporan PDF: [`Laporan_UAS_701240009_KantinKu.pdf`](Laporan_UAS_701240009_KantinKu.pdf) — 16 halaman, A4, Times New Roman 12 pt, spasi 1,5.
+Laporan PDF: [`Laporan_UAS_701240009_KantinKu.pdf`](Laporan_UAS_701240009_KantinKu.pdf) — A4, Times New Roman 12 pt, spasi 1,5.
 
 ## Catatan
 
-- Dua peran: **Mode Pembeli (Mahasiswa)** dan **Mode Pengelola (Admin)**, tanpa login. Navigasi utama memakai bottom nav (Menu, Keranjang, Riwayat, Profil); mode pengelola diakses dari halaman Profil (**Kelola Menu** & **Kelola Lapak**).
-- Setiap menu dimiliki satu lapak; katalog bisa difilter per lapak. Seed 3 lapak di `mock-api/db.json`.
-- Saat checkout, pembeli memilih **meja kosong**; meja yang dipilih ditandai terisi dan nomornya muncul di struk. Seed 6 meja di `mock-api/db.json` (`/tables`).
-- Pembayaran hanya `tunai` (Bayar di Kantin) atau `qris` (QRIS / E-Wallet Simulasi).
-- Semua ilustrasi menu disimpan sebagai aset aplikasi di `assets/images/` (8 gambar, hasil generasi Gemini, di-resize ke 800×800). QRIS statis juga dibuat lokal.
-- Sumber paket: `provider`, `sqflite`, `http`, `path`, `synchronized`, `uuid`, `material_ui`, `chokidar`, `lowdb`, `json-server` — dicantumkan di `pubspec.yaml` / `mock-api/package.json`.
+- Tiga peran: **Mahasiswa** (publik, self-order di app Flutter), **Pemilik Lapak** (login web panel, terikat `stallId`), **Admin Kantin** (login web panel, akses penuh). Navigasi app memakai bottom nav 3 tab (Menu, Keranjang, Riwayat); pengelolaan ada di web panel.
+- Satu menu dimiliki satu lapak; katalog dapat difilter per lapak dan kategori. Saat checkout wajib memilih **meja kosong**.
+- Pembayaran closed-world: `tunai` atau `qris` (simulasi). Ulasan hanya 2 cuplikan statis berlabel "Data contoh (statis)".
+- Semua ilustrasi menu bawaan disimpan di `assets/images/`; foto custom dari HP/Galeri diunggah ke `/upload` dan disimpan sebagai URL.
+- Paket Flutter: `provider`, `http`, `uuid`, `shared_preferences`, `image_picker`, `material_ui`. Paket backend: `express`, `cors`, `multer`, `node:sqlite` (bawaan Node).

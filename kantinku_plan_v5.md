@@ -1,6 +1,6 @@
-# `plan.md` — Peta Jalan Eksekusi Proyek **KantinKu** (v6 — REST API only)
+# `plan.md` — Peta Jalan Eksekusi Proyek **KantinKu** (v7 — REST API + login pengelola)
 
-Dokumen ini disusun menggunakan pendekatan **Backcasting ($S_T \to S_0$)**, mengunci target akhir rilis v1.0 dan seluruh syarat penilaian **UAS Pemrograman Mobile SI 5** (batas pengumpulan **21 Desember 2026**), dengan arsitektur **REST API** (tanpa Firebase) serta pemisahan peran **Mahasiswa (Pembeli)** dan **Pengelola Kantin (Admin)** melalui **`BottomNavigationBar` 4 tab**.
+Dokumen ini disusun menggunakan pendekatan **Backcasting ($S_T \to S_0$)**, mengunci target akhir rilis v1.0 dan seluruh syarat penilaian **UAS Pemrograman Mobile SI 5** (batas pengumpulan **21 Desember 2026**), dengan arsitektur **REST API** (tanpa Firebase) serta tiga peran **Mahasiswa (publik)**, **Pemilik Lapak (login)**, dan **Admin Kantin (login)** melalui **`BottomNavigationBar` 4 tab**.
 
 ---
 
@@ -14,12 +14,13 @@ Aplikasi **KantinKu** dinyatakan siap kumpul apabila memenuhi seluruh poin berik
      2. `MenuDetailScreen` (foto, kategori, badge Tersedia/Habis, rating & cuplikan ulasan *read-only* berlabel data contoh, deskripsi, input catatan pembeli opsional, *sticky bottom bar* pengatur jumlah `- / +` serta pratinjau subtotal langsung).
      3. `CartScreen` (tab **Keranjang**: daftar item & catatan, input nama pemesan opsional, pilih metode pembayaran **Bayar di Kantin (Tunai)** atau **QRIS / E-Wallet Simulasi**, buat pesanan dengan `clientOrderId`).
      4. `OrderSummaryScreen` (struk digital, status pembayaran, status simpan lokal/tersinkron REST API).
-     5. `OrderHistoryScreen` (tab **Riwayat**: daftar pesanan tersimpan di SQLite beserta status `isSynced`).
-     6. `ProfileScreen` (tab **Profil**: informasi mode aplikasi & pintu masuk **Kelola Menu** serta **Kelola Lapak**).
-     7. `ManageMenuScreen` (CRUD lengkap menu khusus Pengelola Kantin: tambah, ubah, hapus dengan dialog konfirmasi + form validasi).
-     8. `ManageStallScreen` (CRUD lengkap lapak kantin khusus Pengelola Kantin: tambah, ubah, hapus dengan dialog konfirmasi + peringatan jika masih memiliki menu).
+     5. `OrderHistoryScreen` (tab **Riwayat**: daftar pesanan dari REST API; Pemilik Lapak hanya melihat pesanan berisi menu lapaknya).
+     6. `ProfileScreen` (tab **Profil**: status sesi, **Login/Logout Pengelola**, pintu masuk **Kelola Menu** serta **Kelola Lapak** untuk Admin).
+     7. `ManageMenuScreen` (CRUD menu dengan dialog konfirmasi + form validasi; Pemilik Lapak hanya menu `stallId`-nya).
+     8. `ManageStallScreen` (CRUD lapak khusus Admin dengan dialog konfirmasi + peringatan jika masih memiliki menu).
+     9. `LoginScreen` (form tervalidasi `username`/`password` → `POST /login`, sesi disimpan di `SharedPreferences`).
    * **Persistence:** **REST API** (`fromJson`/`toJson`) sebagai satu-satunya penyimpanan permanen; tidak ada SQLite/cache lokal.
-   * **State Management:** `Provider` (`StallProvider`, `MenuProvider`, dan `CartProvider`) menangani `loading`, `empty`, `error`, dan `offline`.
+   * **State Management:** `Provider` (`AuthProvider`, `StallProvider`, `MenuProvider`, `CartProvider`, `TableProvider`) menangani `loading`, `empty`, `error`, dan `offline`.
    * **Sinkronisasi:** Semua operasi langsung ke REST API; `clientOrderId` (UUID) mencegah duplikasi pesanan saat *retry*. Tombol **Sync** / *pull-to-refresh* memuat ulang data.
    * **Pengayaan (Nilai Tambah):** Fitur **pencarian, filter lapak & kategori** + minimal 1 *unit test* (`flutter test`) lolos.
 2. **Kualitas Kode & GitHub (Skor 4):**
@@ -30,7 +31,7 @@ Aplikasi **KantinKu** dinyatakan siap kumpul apabila memenuhi seluruh poin berik
    * `flutter analyze` lolos tanpa *error*.
 3. **Luaran Rilis & Akademik:**
    * APK release (`KantinKu_<NIM>_v1.0.0.apk`) diuji di HP Android sungguhan dan diunggah ke GitHub Releases (`v1.0.0`).
-   * Laporan PDF (`Laporan_UAS_<NIM>_KantinKu.pdf`, 12-20 halaman): mencantumkan 2 peran pengguna di Bab 2 (beserta catatan bahwa akses Pengelola tanpa login adalah penyederhanaan demonstrasi MVP UAS), **Use Case Diagram (`kantinku_usecase.png`)**, **ERD (`kantinku_erd_v2.png` dengan entitas `stalls`)**, **Flowchart (`kantinku_flowchart_v2.png`)**, format JSON REST API, catatan ulasan *dummy* statis, serta catatan bagian yang dibantu AI.
+   * Laporan PDF (`Laporan_UAS_<NIM>_KantinKu.pdf`, 12-20 halaman): mencantumkan 3 peran pengguna beserta **akun uji** di Bab 2, **Use Case Diagram (`kantinku_usecase.png`)**, **ERD (`kantinku_erd_v2.png` dengan entitas `stalls`, `tables`, `users`)**, **Flowchart (`kantinku_flowchart_v2.png`)**, format JSON REST API, catatan ulasan *dummy* statis, serta catatan bagian yang dibantu AI.
    * Video penjelasan (8-12 menit, wajah tampil).
 
 ---

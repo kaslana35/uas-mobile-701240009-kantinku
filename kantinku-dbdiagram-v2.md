@@ -1,6 +1,6 @@
-# Skema REST API — **KantinKu** (v6 — REST-only)
+# Skema REST API — **KantinKu** (v7 — REST-only + Login)
 
-Aplikasi **tidak memakai SQLite**. Penyimpanan permanen berada di mock REST API (`json-server`) dengan tiga koleksi berikut. Format ini dipakai untuk Bab 3 laporan sebagai pengganti struktur tabel SQLite.
+Aplikasi **tidak memakai SQLite**. Penyimpanan permanen berada di mock REST API (`json-server`) dengan lima koleksi: `stalls`, `menus`, `orders`, `tables`, dan `users`. Format ini dipakai untuk Bab 3 laporan sebagai pengganti struktur tabel SQLite.
 
 ```json
 GET /stalls
@@ -59,22 +59,46 @@ POST /orders
 }
 ```
 
+GET /tables
+[
+  { "id": "T-01", "number": "Meja 1", "capacity": 2, "isOccupied": true }
+]
+
+POST /login
+{ "username": "bu_sari", "password": "lapak123" }
+→ 200 { "token": "uuid", "role": "pemilik_lapak", "displayName": "Bu Sari", "stallId": "S-001" }
+→ 401 { "error": "Username atau password salah" }
+
+GET /users   (seeding akun uji)
+[
+  { "id": "U-001", "username": "admin", "password": "admin123",
+    "role": "admin", "displayName": "Admin Kantin", "stallId": null },
+  { "id": "U-002", "username": "bu_sari", "password": "lapak123",
+    "role": "pemilik_lapak", "displayName": "Bu Sari", "stallId": "S-001" }
+]
+```
+
 ## Relasi antar-koleksi
 
 | Relasi | Kardinalitas | Keterangan |
 |---|---|---|
 | `stalls` → `menus` | 1 : N | `menus.stallId` merujuk `stalls.id` |
+| `stalls` → `users` | 1 : 0..N | `users.stallId` merujuk `stalls.id` untuk Pemilik Lapak |
+| `tables` → `orders` | 1 : N | `orders.tableId` merujuk `tables.id` |
 | `orders` → `items[]` | 1 : N | item disimpan sebagai snapshot di dalam order |
 | `menus` → `items[]` | 1 : N | `menu` disimpan sebagai snapshot saat pemesanan |
 
-## Endpoint
+## Endpoint & Otorisasi
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| `GET` | `/stalls`, `/menus`, `/orders`, `/tables` | Ambil daftar |
-| `PUT` | `/tables/:id` | Tandai meja terisi |
-| `POST` | `/stalls`, `/menus`, `/orders` | Tambah |
-| `PUT` | `/stalls/:id`, `/menus/:id` | Ubah |
-| `DELETE` | `/stalls/:id`, `/menus/:id` | Hapus |
+| Method | Endpoint | Otorisasi | Fungsi |
+|---|---|---|---|
+| `GET` | `/stalls`, `/menus`, `/orders`, `/tables` | Publik | Ambil daftar |
+| `POST` | `/orders` | Publik (Mahasiswa) | Kirim pesanan + `items[]` |
+| `POST` | `/login` | Publik | Verifikasi kredensial → token |
+| `POST` | `/menus`, `/stalls` | Bearer token | Admin (keduanya); Pemilik Lapak (`/menus` miliknya) |
+| `PUT`, `DELETE` | `/menus/:id` | Bearer token | Admin; Pemilik Lapak hanya menu `stallId`-nya |
+| `PUT` | `/stalls/:id` | Bearer token | Admin; Pemilik Lapak hanya profil lapaknya |
+| `POST`, `DELETE` | `/stalls`, `/stalls/:id` | Admin | Tambah/hapus lapak |
+| `PUT`, `PATCH` | `/tables/:id` | Admin | Tandai meja kosong/terisi |
 
-> `clientOrderId` (UUID) mencegah duplikasi pesanan bila `POST /orders` diulang saat jaringan gagal.
+> `clientOrderId` (UUID) mencegah duplikasi pesanan bila `POST /orders` diulang saat jaringan gagal. Tanpa token → `401`; di luar wewenang peran → `403`.
