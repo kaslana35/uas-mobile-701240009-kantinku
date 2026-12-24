@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kantinku/models/menu_item.dart';
 import 'package:kantinku/models/order_summary.dart';
 import 'package:kantinku/providers/cart_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/fake_repository.dart';
 
@@ -15,10 +16,13 @@ MenuItem menu(String id, {int price = 15000, bool available = true}) => MenuItem
     );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeMenuRepository repository;
   late CartProvider cart;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     repository = FakeMenuRepository();
     cart = CartProvider(repository);
   });

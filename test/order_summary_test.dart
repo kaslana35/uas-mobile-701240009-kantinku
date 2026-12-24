@@ -70,5 +70,17 @@ void main() {
       json['items'] = 'bukan list';
       expect(() => OrderSummary.fromJson(json), throwsFormatException);
     });
+
+    test('orderStatus default Diterima dan ikut roundtrip', () {
+      final order = sampleOrder();
+      expect(order.orderStatus, OrderSummary.orderDiterima);
+      final json = order.toJson();
+      expect(json['orderStatus'], OrderSummary.orderDiterima);
+      final rebuilt = OrderSummary.fromJson({
+        ...json,
+        'orderStatus': OrderSummary.orderDiproses,
+      });
+      expect(rebuilt.orderStatus, OrderSummary.orderDiproses);
+    });
   });
 }
