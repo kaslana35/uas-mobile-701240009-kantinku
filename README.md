@@ -4,6 +4,8 @@ Aplikasi katalog menu kantin **self-order** berbasis **Flutter 3.x / Dart 3.x (M
 
 **NIM:** 701240009 · **Repo:** `https://github.com/kaslana35/uas-mobile-701240009-kantinku.git`
 
+**Rilis v1.0.0:** [`KantinKu_701240009_v1.0.0.apk`](https://github.com/kaslana35/uas-mobile-701240009-kantinku/releases/download/v1.0.0/KantinKu_701240009_v1.0.0.apk) · [Halaman Release](https://github.com/kaslana35/uas-mobile-701240009-kantinku/releases/tag/v1.0.0)
+
 ## Status pengerjaan
 
 | Fase | Tanggal | Status |
