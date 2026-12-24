@@ -55,3 +55,13 @@ app.*.map.json
 **/*apikey*
 mock-api/node_modules/
 mock-api/.npm/
+
+# KantinKu backend (runtime)
+kantin_backend/node_modules/
+kantin_backend/db.sqlite
+kantin_backend/db.sqlite-shm
+kantin_backend/db.sqlite-wal
+kantin_backend/uploads/
+
+# APK lokal (upload ke GitHub Releases, jangan commit)
+KantinKu_*.apk
